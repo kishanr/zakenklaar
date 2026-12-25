@@ -15,7 +15,7 @@ var Z=(function(){
     goederen:{n:'Goederenvervoer',tarief:5},
     personen:{n:'Taxi of bus',tarief:'vrij'},
     anders:{n:'Iets anders',tarief:10,gemengd:true,vraag:true}};
-  var nieuw=function(){return {p:null,dagen:{},stukken:[],boek:[],mnd:{},vragen:[],fact:[],team:[],koers:[],achter:null,extra:[],taken:[],mod:{btw:true,loon:false,ib:false,cons:false},verhouding:null,klanten:[],producten:[],offertes:[],vaste:[],middelen:[],mut:[],verlof:[],lening:[],loonklaar:{},afd:{},ib:{},ibbet:{},inst:{termijn:14},abo:{start:'',tot:'',ja:false,per:'maand',k:0,van:'',actie:null}}};
+  var nieuw=function(){return {p:null,dagen:{},stukken:[],boek:[],mnd:{},vragen:[],fact:[],team:[],koers:[],achter:null,extra:[],taken:[],mod:{btw:true,loon:false,ib:false,cons:false},verhouding:null,klanten:[],producten:[],offertes:[],vaste:[],middelen:[],mut:[],verlof:[],lening:[],loonklaar:{},afd:{},ib:{},ibbet:{},inst:{termijn:14},abo:{start:'',tot:'',ja:false,per:'maand',k:0,van:'',actie:null},later:{}}};
 
   // Datums zijn altijd tekst: jjjj-mm-dd. Zo ontstaan er geen fouten door tijdzones.
   var pad=function(n){return String(n).padStart(2,'0')};
@@ -240,6 +240,7 @@ var Z=(function(){
   };
   var H={R:R,D:D,fout:fout,tekst:tekst,geld:geld,datum:datum,maand:maand,een:een,sleutel:sleutel,zoek:zoek,mnd:mnd,plusM:plusM,plusD:plusD,laatste:laatste,werkdag:werkdag,moetOpen:moetOpen,metBtw:metBtw,koers:koers,WERK:WERK,MINUUR:MINUUR};
   var node=typeof module!=='undefined',LR=(node?require('./loonregels.js'):window.LoonRegels)(H),ZR=(node?require('./zaakregels.js'):window.ZaakRegels)(H);
+  var DR=(node?require('./dagregels.js'):window.DagRegels)(Object.assign(H,{ZR:ZR,M:M,open:open,posten:posten,jaar:jaar,gemist:gemist,slot:slot,boekingen:boekingen,team:team,lonen:lonen,wacht:wacht,GRENS:GRENS}));
   function toepas(S,e){var h=Object.prototype.hasOwnProperty.call(D,e.t)&&D[e.t];if(!h)fout('Onbekende handeling.');if(h[0].indexOf(e.r)<0)fout('Dit mag u niet doen.');
     if(e.r==='o'&&slot(S,e.d.slice(0,10))&&['doorgaan','modules','vraag','akkoord','fout','betaald','taakbetaald'].indexOf(e.t)<0)fout('Uw gratis proeftijd is voorbij. Kies eerst bij Instellingen hoe u verder wilt.');
     var K=JSON.parse(JSON.stringify(S));h[1](K,e.p||{},e);return K}
@@ -261,6 +262,6 @@ var Z=(function(){
     });
     if(r.btw>=r.totaal)r.btw=0;return r;
   }
-  return Object.assign({},LR,ZR,{R:R,MOD:MOD,TARIEF:TARIEF,tarief:tarief,tariefInvoer:tariefInvoer,actieInvoer:actieInvoer,slot:slot,wissel:wissel,prijs:prijs,vragenrecht:vragenrecht,loondag:loondag,werkdag:werkdag,WERK:WERK,GRENS:GRENS,MINUUR:MINUUR,nieuw:nieuw,toepas:toepas,vouw:vouw,recht:function(t){return D[t]?D[t][0]:''},M:M,boekingen:boekingen,btw:btw,lonen:lonen,loonvan:loonvan,team:team,posten:posten,omzet:omzet,jaar:jaar,gemist:gemist,vreemd:vreemd,wacht:wacht,vragen:vragen,nog:nog,twijfels:twijfels,gratis:gratis,termijnen:termijnen,boete:boete,kenmerk:kenmerk,pot:pot,koers:koers,leesbon:leesbon,metBtw:metBtw,metLoon:metLoon,mnd:mnd,plusM:plusM,plusD:plusD,laatste:laatste,open:open,echt:echt});
+  return Object.assign({},LR,ZR,DR,{R:R,MOD:MOD,TARIEF:TARIEF,tarief:tarief,tariefInvoer:tariefInvoer,actieInvoer:actieInvoer,slot:slot,wissel:wissel,prijs:prijs,vragenrecht:vragenrecht,loondag:loondag,werkdag:werkdag,WERK:WERK,GRENS:GRENS,MINUUR:MINUUR,nieuw:nieuw,toepas:toepas,vouw:vouw,recht:function(t){return D[t]?D[t][0]:''},M:M,boekingen:boekingen,btw:btw,lonen:lonen,loonvan:loonvan,team:team,posten:posten,omzet:omzet,jaar:jaar,gemist:gemist,vreemd:vreemd,wacht:wacht,vragen:vragen,nog:nog,twijfels:twijfels,gratis:gratis,termijnen:termijnen,boete:boete,kenmerk:kenmerk,pot:pot,koers:koers,leesbon:leesbon,metBtw:metBtw,metLoon:metLoon,mnd:mnd,plusM:plusM,plusD:plusD,laatste:laatste,open:open,echt:echt});
 })();
 if(typeof module!=='undefined')module.exports=Z;

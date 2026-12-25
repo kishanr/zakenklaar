@@ -36,8 +36,7 @@ var album=function(soort){return '<label class="link">Kies foto\'s van uw toeste
 var beeld=function(id,alt){if(A.urls[id])return '<img src="'+A.urls[id]+'" alt="'+esc(alt)+'">';haal(id);return '<span class="geenfoto" data-beeld="'+esc(id)+'">Foto laden</span>'};
 var bezig={};function haal(id){if(bezig[id])return;bezig[id]=true;Opslag.haalFoto(id).then(function(b){return b||(A.echt?Sync.foto(id):null)}).then(function(b){if(!b)throw 0;A.urls[id]=URL.createObjectURL(b);document.querySelectorAll('[data-beeld="'+id+'"]').forEach(function(x){var i=new Image();i.src=A.urls[id];i.alt='Foto';x.replaceWith(i)})}).catch(function(){document.querySelectorAll('[data-beeld="'+id+'"]').forEach(function(x){x.textContent='Geen foto op dit toestel'});bezig[id]=false})}
 
-// De maand die nu aandacht vraagt: de oudste die voorbij is en nog niet klaar
-function actief(){var m=S.p?Z.mnd(S.p.start):Z.mnd(nu()),h=Z.mnd(nu());for(;m<h;m=Z.plusM(m,1)){var x=Z.M(S,m);if(x.fase!=='klaar'||x.bedragen.some(function(b){return b.b>0&&!x.betaald[b.mc]}))return m}return h}
+var actief=function(){return Z.actief(S,nu())};
 var MINMND=Math.ceil(Z.MINUUR*40*52/12);
 var V={};
 V.profiel=function(){
@@ -56,14 +55,6 @@ function dagform(d,kop){
   return '<form data-f="dag" data-datum="'+d+'" class="kaart vorm"><h2>'+kop+'</h2>'+veld('Alles bij elkaar, in SRD','met',{t:'number',v:som||'',leeg:1,u:'Contant, pin en overboekingen samen.'})+(w.gemengd&&b?'<details'+(x.zonder?' open':'')+'><summary>Zat daar ook rijst, brood, melk of eieren bij?</summary>'+veld('Voor hoeveel ongeveer?','zonder',{t:'number',v:x.zonder||'',leeg:1,u:'Over dit eten betaalt u geen BTW. Vult u niets in, dan rekenen wij over alles BTW en betaalt u misschien te veel.'})+'</details>':'')+'<details'+(x.usd||x.eur?' open':'')+'><summary>Kreeg u ook dollars of euro\'s?</summary>'+veld('Dollars','usd',{t:'number',v:x.usd||'',leeg:1})+veld('Euro\'s','eur',{t:'number',v:x.eur||'',leeg:1})+'<p class="zacht">Tel dit niet mee bij het bedrag in SRD. Wij rekenen het om.</p></details><p class="knoppen"><button class="btn gr">Bewaar</button><button type="button" class="btn wit gr" data-dicht="'+d+'">Wij waren dicht</button></p></form>';
 }
 function taken(tot){return S.taken.filter(function(x){return !x.betaald&&(!tot||x.d<=tot)}).map(function(x){return '<div class="kaart bet"><div class="rij"><h2>'+esc(x.n)+'</h2><b class="groot">'+srd(x.b)+'</b></div>'+(x.t?'<p>'+esc(x.t)+'</p>':'')+'<p>Uiterlijk '+vol(x.d)+'</p><p class="kenm">'+(x.k?'<code>'+x.k+'</code>'+knop('Kopieer kenmerk','data-kopie="'+x.k+'"','wit'):'')+knop('Kopieer bedrag','data-kopie="'+x.b+'"','wit')+'</p><p>'+knop('Ik heb betaald','data-taak="'+x.id+'"')+'</p></div>'}).join('')}
-function taak(){
-  var m=actief(),x=Z.M(S,m),h=Z.mnd(nu()),k;if(m===h)return '';
-  if(x.fase==='open')k=[groot(mn(m))+' is voorbij','Beantwoord een paar korte vragen. Wij doen de rest.','Ga verder'];
-  else if(x.fase==='akkoord')k=['Uw overzicht van '+mn(m)+' staat klaar','Bekijk het bedrag en geef akkoord.','Bekijk'];
-  else if(x.fase==='klaar')k=['U moet nog betalen voor '+mn(m),'Het betalingskenmerk staat klaar.','Bekijk betaling'];
-  else return '<p class="stil">Wij werken aan '+mn(m)+'. U hoeft niets te doen.</p>';
-  return '<div class="taak"><div><h2>'+k[0]+'</h2><p>'+k[1]+'</p></div>'+knop(k[2],'data-ga="maand"','gr')+'</div>';
-}
 var losseApp=function(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone};
 function grens(j){if(Z.metBtw(S)||j.belast<Z.GRENS*.7)return '';return '<div class="waarsch"><p><b>'+(j.belast>Z.GRENS?'U bent over de BTW-grens':'U komt dicht bij de BTW-grens')+'</b></p><p>U verkocht dit jaar '+srd(j.belast)+' aan belaste goederen of diensten. Boven '+srd(Z.GRENS)+' moet u zich meteen registreren voor de BTW.</p>'+knop('Regel dit voor mij','data-vraagt="Ik kom bij de BTW-grens. Kunt u de registratie regelen?"','wit')+'</div>'}
 function balk(n){return '<ol class="stap" aria-label="Voortgang">'+['Vragen','Akkoord','Betalen'].map(function(x,i){return '<li class="'+(i<n?'af':i===n?'nu':'')+'"'+(i===n?' aria-current="step"':'')+'>'+x+'</li>'}).join('')+'</ol>'}
@@ -153,13 +144,13 @@ V.login=function(){var n=A.nieuw;return '<h1>'+(n?'Kies uw wachtwoord':'Inloggen
 var ICOON={huis:'M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10',kassa:'M4 20h16v-6H4zM6 14l1-6h10l1 6M9 8V4h6v4M9 17h6',bon:'M6 3v18l2-1.5L10 21l2-1.5L14 21l2-1.5L18 21V3zM9 8h6M9 12h6',factuur:'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',mensen:'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 010 6.3M18 14.6c2.200.8 3.500 2.700 3.500 5.400',maand:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M9 15l2 2 4-4',btw:'M6 18L18 6M8 9.500a2 2 0 100-4 2 2 0 000 4zM16 18.500a2 2 0 100-4 2 2 0 000 4z',loon:'M3 7h18v11H3zM12 15a2.500 2.500 0 100-5 2.500 2.500 0 000 5zM6 10v5M18 10v5',ib:'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6',rapport:'M5 4h14v16H5zM8 9h8M8 13h8M8 17h4',hulp:'M12 21a9 9 0 100-18 9 9 0 000 18zM9.500 9.500a2.500 2.500 0 114 2c-.9.700-1.500 1.200-1.500 2.300M12 17v.1',instel:'M4 7h9M17 7h3M4 17h3M11 17h9M15 9.500a2.500 2.500 0 100-5 2.500 2.500 0 000 5zM9 19.500a2.500 2.500 0 100-5 2.500 2.500 0 000 5z',menu:'M4 7h16M4 12h16M4 17h16',plus:'M12 5v14M5 12h14',pijl:'M9 5l7 7-7 7',weg:'M6 6l12 12M18 6L6 18',foto:'M4 8h4l1.500-2.500h5L16 8h4v11H4zM12 16.500a3.200 3.200 0 100-6.400 3.200 3.200 0 000 6.400z',goed:'M5 12.500l4.500 4.500L19 7.500',let:'M12 4l9 16H3zM12 10v4M12 17v.1'};
 function ic(n){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICOON[n]+'"/></svg>'}
 // Het menu: [scherm, naam, icoon, korte uitleg]
-var MENU=[['',[['dag','Overzicht','huis','Wat u nu moet doen']]],
+var MENU=[['',[['dag','Vandaag','huis','Wat u nu moet doen']]],
   ['Elke dag',[['verkoop','Verkoop','kassa','Dagverkoop invullen'],['kosten','Kosten en bonnen','bon','Foto\'s, uitgaven en vaste kosten'],['facturen','Facturen','factuur','Klanten, producten en offertes'],['personeel','Personeel','mensen','Lonen, verlof en loonstroken']]],
   ['Belasting',[['maand','Maand regelen','maand','Vragen, akkoord en betalen'],['btw','BTW','btw','Belasting in uw verkoopprijs'],['loonb','Loonbelasting','loon','Belasting op de lonen'],['ib','Inkomstenbelasting','ib','Belasting op uw winst']]],
   ['Meer',[['rapport','Rapporten','rapport','Winst, klanten en downloads'],['hulp','Hulp','hulp','Vraag het de consulent'],['instel','Instellingen','instel','Bedrijf, modules en gegevens']]]];
-var ONDER=[['dag','Overzicht','huis'],['verkoop','Verkoop','kassa'],['facturen','Facturen','factuur'],['personeel','Personeel','mensen'],['menu','Menu','menu']];
-var MODVAN={btw:'btw',loonb:'loon',ib:'ib',personeel:'loon'},HOORT={achter:'hulp',bezwaar:'hulp',machtiging:'hulp',datums:'maand',profiel:'dag'};
-V.menu=function(){return '<h1>Menu</h1>'+MENU.map(function(g){return (g[0]?'<h2>'+g[0]+'</h2>':'')+'<div class="lijst menu">'+g[1].map(function(x){return '<button class="post" data-ga="'+x[0]+'">'+ic(x[2])+'<span class="vul"><b>'+x[1]+'</b><small>'+x[3]+'</small></span>'+(MODVAN[x[0]]&&!S.mod[MODVAN[x[0]]]?'<small>Staat uit</small>':'')+ic('pijl')+'</button>'}).join('')+'</div>'}).join('')};
+var ONDER=[['dag','Vandaag','huis'],['menu','Meer','menu']]; // op het startscherm is dit ook het hele menu
+var MODVAN={btw:'btw',loonb:'loon',ib:'ib',personeel:'loon'},HOORT={achter:'hulp',bezwaar:'hulp',machtiging:'hulp',datums:'maand',profiel:'dag',betalen:'dag'};
+V.menu=function(){return '<h1>Meer</h1>'+MENU.slice(1).map(function(g){return (g[0]?'<h2>'+g[0]+'</h2>':'')+'<div class="lijst menu">'+g[1].map(function(x){return '<button class="post" data-ga="'+x[0]+'">'+ic(x[2])+'<span class="vul"><b>'+x[1]+'</b><small>'+x[3]+'</small></span>'+(MODVAN[x[0]]&&!S.mod[MODVAN[x[0]]]?'<small>Staat uit</small>':'')+ic('pijl')+'</button>'}).join('')+'</div>'}).join('')};
 // Laat zien dat de gratis tijd loopt of voorbij is
 function proefmelding(){var a=S.abo,d=nu();if(!a.tot||a.ja||A.scherm==='instel'&&A.tab==='modules')return '';var over=Z.slot(S,d);if(!over&&A.scherm!=='dag')return '';
   return '<div class="waarsch rij nietprint"><p><b>'+(over?'Uw gratis tijd is voorbij.':'U gebruikt Zakenklaar gratis tot en met '+dt(a.tot)+'.')+'</b> '+(over?'U kunt alles nog bekijken. Wilt u weer invullen, kies dan hoe u verder gaat.':'Daarna kiest u zelf of u doorgaat.')+'</p>'+knop(over?'Ga verder':'Bekijk de prijs','data-ga="instel/modules"',over?'':'wit')+'</div>'}
@@ -168,7 +159,7 @@ function teken(focus){
   if(inn&&o&&!S.p)A.scherm='profiel';if(!inn)A.scherm='login';if(!V[A.scherm])A.scherm=o?'dag':'werk';
   var b=HOORT[A.scherm]||A.scherm,leeg=!inn||(o&&!S.p),kn=function(x){var uit=MODVAN[x[0]]&&!S.mod[MODVAN[x[0]]];return '<button data-ga="'+x[0]+'"'+(x[0]===b?' aria-current="page"':'')+(uit?' class="uit"':'')+'>'+ic(x[2])+'<span>'+x[1]+'</span>'+(uit?'<small>uit</small>':'')+'</button>'};
   document.body.className=(o?'on':'tm')+(leeg?' geen':'');
-  $('#menu').innerHTML=leeg?'':!o?[['werk','Werklijst','maand'],['cijfers','Cijfers','rapport']].map(kn).join('')+(A.beheer?'<p>Beheer</p>'+[['bedrijven','Bedrijven','mensen'],['prijzen','Prijzen','loon'],['deals','Deals','btw']].map(kn).join(''):''):MENU.map(function(g){return (g[0]?'<p>'+g[0]+'</p>':'')+g[1].map(kn).join('')}).join('');
+  $('#menu').innerHTML=leeg?'':!o?[['werk','Werklijst','maand'],['cijfers','Cijfers','rapport']].map(kn).join('')+(A.beheer?'<p>Beheer</p>'+[['bedrijven','Bedrijven','mensen'],['prijzen','Prijzen','loon'],['deals','Deals','btw']].map(kn).join(''):''):b==='dag'?ONDER.map(kn).join(''):MENU.map(function(g){return (g[0]?'<p>'+g[0]+'</p>':'')+g[1].map(kn).join('')}).join('');
   var mb=ONDER.some(function(x){return x[0]===b})?b:'menu';$('#onder').innerHTML=leeg||!o?'':ONDER.map(function(x){return '<button data-ga="'+x[0]+'"'+(x[0]===mb?' aria-current="page"':'')+'>'+ic(x[2])+'<span>'+x[1]+'</span></button>'}).join('');
   document.querySelectorAll('[data-rol]').forEach(function(k){k.setAttribute('aria-pressed',k.dataset.rol===A.rol)});$('.demo').hidden=A.echt;$('#staat').textContent=A.sync;$('#zaak').textContent=!leeg&&S.p?S.p.naam:'';
   if(!A.echt)A.beheer=true;
@@ -211,7 +202,7 @@ var DO={
 var deal=function(a){return (a.soort==='pct'?a.w+'% korting':a.soort==='bedrag'?srd(a.w)+' korting per maand':a.soort==='vast'?'Vaste prijs van '+srd(a.w)+' per maand':'Gratis')+(a.mnd?', '+a.mnd+(a.mnd===1?' maand':' maanden'):', zolang het bedrijf klant is')};
 F.eigen=function(g){return doe('profiel',Object.assign({},S.p,{adres:g('adres'),fin:g('fin'),kkf:g('kkf')}),'Bewaard.')};
 window.ZK={ga:ga,staat:function(){return S},A:A,vzls:vzls,doe:doe,teken:teken};
-(window.SCHERMEN||[]).forEach(function(f){f({V:V,F:F,K:K,I:I,NA:NA,A:A,S:function(){return S},$:$,esc:esc,srd:srd,cent:cent,dt:dt,mn:mn,groot:groot,vol:vol,meld:meld,knop:knop,veld:veld,kies:kies,keus:keus,als:als,stappen:stappen,sync:function(){return Sync},foto:foto,album:album,beeld:beeld,strip:strip,doe:doe,nu:nu,ga:ga,teken:teken,bewaar:bewaar,T:T,deal:deal,cel:cel,actief:actief,ic:ic,tabs:tabs,maandkies:maandkies,leegte:leegte,dicht:dicht,MODT:MODT,taak:taak,taken:taken,grens:grens,dagform:dagform,eigenvelden:eigenvelden,losseApp:losseApp,vzls:vzls,RUB:RUB,nid:nid,DO:DO})});
+(window.SCHERMEN||[]).forEach(function(f){f({V:V,F:F,K:K,I:I,NA:NA,A:A,S:function(){return S},$:$,esc:esc,srd:srd,cent:cent,dt:dt,mn:mn,groot:groot,vol:vol,meld:meld,knop:knop,veld:veld,kies:kies,keus:keus,als:als,stappen:stappen,sync:function(){return Sync},foto:foto,album:album,beeld:beeld,strip:strip,doe:doe,nu:nu,ga:ga,teken:teken,bewaar:bewaar,T:T,deal:deal,cel:cel,actief:actief,ic:ic,tabs:tabs,maandkies:maandkies,leegte:leegte,dicht:dicht,MODT:MODT,taken:taken,grens:grens,dagform:dagform,eigenvelden:eigenvelden,losseApp:losseApp,vzls:vzls,RUB:RUB,nid:nid,DO:DO})});
 document.addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b||b.type==='submit'&&b.form)return;var d=b.dataset;
   if(d.a){if(K[d.a](d.v,b)!==false)teken(b.classList.contains('blijf')?false:true);return}

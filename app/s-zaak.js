@@ -1,4 +1,4 @@
-// Schermen: overzicht, verkoop, kosten, facturen, klanten, producten en offertes
+// Schermen: verkoop, kosten, facturen, klanten, producten en offertes
 (window.SCHERMEN=window.SCHERMEN||[]).push(function(q){
   var V=q.V,F=q.F,K=q.K,I=q.I,A=q.A,esc=q.esc,srd=q.srd,cent=q.cent,dt=q.dt,mn=q.mn,groot=q.groot,vol=q.vol,knop=q.knop,keus=q.keus,als=q.als,veld=q.veld,kies=q.kies,doe=q.doe,nu=q.nu,ga=q.ga,ic=q.ic,tabs=q.tabs,meld=q.meld;
   var geld=function(n,v){return v&&v!=='srd'?(n<0?'−':'')+Z.VAL[v]+' '+Math.abs(n).toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2}):cent(n)};
@@ -7,7 +7,7 @@
   var meerkop=function(t,k){return '<div class="kop"><h1>'+t+'</h1>'+(k||'')+'</div>'};
   var rij=function(naam,klein,bedrag,onder,doel){return '<button class="post" data-ga="'+doel+'"><span class="vul"><b>'+naam+'</b><small>'+klein+'</small></span><span class="bed">'+bedrag+(onder?'<small>'+onder+'</small>':'')+'</span>'+ic('pijl')+'</button>'};
 
-  // Overzicht. De maandstrook laat zien welke dagen zijn ingevuld en welke belasting wanneer moet.
+  // De maandstrook laat zien welke dagen zijn ingevuld en welke belasting wanneer moet.
   function strook(m){
     var S=q.S(),d=nu(),e=Z.laatste(m),t={},h='',eerste=(new Date(m+'-01T00:00:00Z').getUTCDay()+6)%7;
     Z.termijnen(S,m+'-01').forEach(function(x){if(Z.mnd(x.d)===m)(t[x.d]=t[x.d]||[]).push(x)});
@@ -19,18 +19,6 @@
     return '<section class="maandstrook" aria-label="'+groot(mn(m))+'"><div class="kop"><h2>'+groot(mn(m))+'</h2><p class="uitleg"><span class="vol"></span>ingevuld <span class="mis"></span>nog invullen</p></div><div class="dagen">'+h+'</div>'+
       (l.length?'<ul class="moet">'+l.map(function(x){return t[x].map(function(y){return '<li class="'+(x<d?'voorbij':'')+'"><em class="m-'+y.k+'"></em><b>'+dt(x,{day:'numeric',month:'short'})+'</b> '+y.n+'</li>'}).join('')}).join('')+'</ul>':'')+'</section>';
   }
-  V.dag=function(){
-    var S=q.S(),d=nu(),x=S.dagen[d],m=Z.mnd(d),ps=Z.posten(S,m),j=Z.jaar(S,d.slice(0,4),m),g=Z.gemist(S,m,Z.plusD(d,-1)),open=S.fact.filter(function(f){return Z.totaal(f).open>0}),laat=open.filter(function(f){return Z.status(f,d)==='telaat'}),
-      som=open.reduce(function(s,f){return s+Z.totaal(f).open*(f.koers||1)},0),vk=Z.vastOpen(S,m).length,KL={'111':'btw','121':'loon','131':'loon'};
-    return '<h1>'+groot(dt(d,{weekday:'long',day:'numeric',month:'long'}))+'</h1>'+q.taak()+q.taken(Z.plusD(d,31))+
-      '<div class="kolom metstrook">'+strook(m)+'<div>'+(x&&A.sub!=='dag'?'<section class="kaart rij"><div><h2>'+(x.dicht?'Vandaag gesloten':'Vandaag verkocht: '+srd(x.met+x.zonder))+'</h2>'+(x.usd||x.eur?'<p>'+(x.usd?'US$ '+x.usd+' ':'')+(x.eur?'€ '+x.eur:'')+'</p>':'')+'<p class="ok">Bewaard</p></div>'+knop('Wijzig','data-sub="dag"','wit')+'</section>':q.dagform(d,'Hoeveel hebt u vandaag verkocht?'))+
-      '<section class="snel"><h2>Direct doen</h2><div class="knoppen">'+q.foto(ic('foto')+'Foto van een bon','bon','wit')+knop(ic('factuur')+'Factuur maken','data-ga="facturen/nieuw"','wit')+knop(ic('bon')+'Uitgave invullen','data-ga="kosten/uitgaven"','wit')+(S.mod.loon?knop(ic('loon')+'Loonronde','data-ga="personeel/ronde"','wit'):'')+'</div></section></div>'+
-      '<div><section class="vak"><h2>Leg apart voor belastingen</h2><p class="reuze">'+srd(Z.pot(S,m))+'</p><p>'+(S.p.btw==='weet'?'Voor de zekerheid. Wij zoeken nog uit of u BTW moet betalen.':'Over '+mn(m)+' tot nu toe. Dit geld is niet van u.')+'</p>'+(ps.length?'<div class="lijst">'+ps.map(function(p){return '<div class="post"><span><em class="m-'+KL[p.mc]+'"></em>'+p.n+'</span><span class="bed">'+srd(p.b)+'</span></div>'}).join('')+'</div>':'')+(j.maanden?'<p class="zacht">Over uw winst betaalt u ook belasting. <button class="link" data-ga="ib">Bekijk de schatting</button></p>':'')+'</section>'+
-      '<section class="vak"><h2>Nog te ontvangen</h2>'+(open.length?'<p class="groot">'+srd(som)+'</p><p>'+(open.length===1?'1 factuur':open.length+' facturen')+' open'+(laat.length?', <b class="rood">'+laat.length+' te laat betaald</b>':'')+'. <button class="link" data-ga="facturen">Bekijk facturen</button></p>':'<p>Er staan geen facturen open.</p>')+'</section>'+
-      (g.length||vk?'<section class="vak"><h2>Nog even aanvullen</h2><ul class="klus">'+(g.length?'<li>'+(g.length===1?'1 dag':g.length+' dagen')+' zonder verkoop. <button class="link" data-ga="verkoop">Vul in</button></li>':'')+(vk?'<li>'+(vk===1?'1 vaste uitgave':vk+' vaste uitgaven')+' van '+mn(m)+'. <button class="link" data-ga="kosten/vast">Boek nu</button></li>':'')+'</ul></section>':'')+'</div></div>'+q.grens(j)+
-      (q.losseApp()?'':'<div class="stil"><b>Zet Zakenklaar op uw telefoon.</b> '+(A.prompt?'<button class="link" data-do="installeer">Installeer de app</button>':'iPhone: tik op Deel en kies Zet op beginscherm. Android: open het menu en kies App installeren.')+'</div>');
-  };
-
   V.verkoop=function(){
     var S=q.S(),m=A.m||Z.mnd(nu()),g=Z.gemist(S,m,nu()),h=Z.open(S,m)&&(A.dag||g[0]),l=Object.keys(S.dagen).filter(function(d){return Z.mnd(d)===m}).sort().reverse(),som=l.reduce(function(s,d){return s+S.dagen[d].met+S.dagen[d].zonder},0);
     return meerkop('Verkoop',q.maandkies(m))+'<div class="kolom metstrook">'+strook(m)+'<div>'+(h?q.dagform(h,groot(dt(h,{weekday:'long',day:'numeric',month:'long'}))):Z.open(S,m)?'<p class="ok">Alle dagen zijn ingevuld.</p>':'<p>'+groot(mn(m))+' is al doorgestuurd. Wijzigen kan niet meer.</p>')+(g.length>1?'<p>Nog '+g.length+' dagen open.</p>':'')+(q.actief()===m&&!g.length&&m<Z.mnd(nu())?'<p>'+knop('Verder met '+mn(m),'data-ga="maand"','gr')+'</p>':'')+'</div>'+
