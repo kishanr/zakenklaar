@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Verwijder de volgende regel zodra de site live mag in Google. -->
+<meta name="robots" content="noindex">
+<title>Zakenklaar | Belastingen geregeld voor ondernemers in Suriname</title>
+<meta name="description" content="U stuurt uw bonnen, Zakenklaar regelt uw belastingen. Eenvoudig, met een echte consulent als dat nodig is.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='5' fill='%232438b8'/><path d='M8 17l5 5L24 10' fill='none' stroke='white' stroke-width='4'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#inhoud">Naar de inhoud</a>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#inhoud">Zakenklaar</a>
+  <nav aria-label="Hoofdmenu"><a href="#werkwijze">Werkwijze</a><a href="#prijs">Prijs</a><a href="vragen.html">Vragen</a><a href="#meer">Back-office en AI</a></nav>
+  <a class="inlog" href="app/index.html?voorbeeld">Bekijk voorbeeld</a><a class="btn small" href="#contact">Vraag aan</a>
+</div></header>
+
+<main id="inhoud">
+<section class="hero"><div class="wrap two">
+  <div>
+    <h1>Uw belastingen geregeld, zonder gedoe</h1>
+    <p class="lead">U hoeft niets van belastingen te weten. Vul elke dag uw verkoop in, maak een foto van uw bonnen en geef één keer per maand akkoord. Wij doen de rest.</p>
+    <p class="acts"><a class="btn" href="#contact">Vraag een gesprek aan</a><a class="txt" href="#boete">Bereken wat te laat kost</a></p>
+  </div>
+  <figure class="cal"><table><caption id="calcap">Kalender</caption><thead><tr><th>ma</th><th>di</th><th>wo</th><th>do</th><th>vr</th><th>za</th><th>zo</th></tr></thead><tbody id="cal"></tbody></table>
+  <span class="stamp" aria-hidden="true">Klaar</span>
+  <figcaption id="deadline">De aangifte moet uiterlijk de 15e van de volgende maand binnen zijn.</figcaption></figure>
+</div></section>
+
+<section id="boete" class="band"><div class="wrap two">
+  <div><h2>Wat kost te laat?</h2>
+  <p>Sinds 1 januari 2026 kan de Belastingdienst een boete opleggen voor elke BTW-aangifte die te laat is. Ook als u niets hoeft te betalen.</p>
+  <p class="src">Berekend volgens <a href="https://www.sris.sr/wp-content/uploads/2026/01/S.B.-2025-no.-140-Beschikking-boetebeleid-verzuim-boeten.pdf">Staatsblad 2025 no. 140</a>. Een deel van een maand telt als een hele maand. De berekening gaat ervan uit dat ook de betaling te laat is.</p></div>
+  <form id="calc" class="calc">
+    <label for="mnd">Hoe laat is de aangifte?</label>
+    <select id="mnd"><option value="1">Tot 1 maand te laat</option><option value="2">1 tot 2 maanden te laat</option><option value="3">2 tot 3 maanden te laat</option><option value="4">Meer dan 3 maanden te laat</option></select>
+    <label for="bedrag">Hoeveel BTW moet u nog betalen? (SRD)</label>
+    <input id="bedrag" type="number" min="0" step="100" value="5000" inputmode="numeric">
+    <dl aria-live="polite"><div><dt>Boete voor late aangifte</dt><dd id="b1"></dd></div><div><dt>Boete voor late betaling</dt><dd id="b2"></dd></div><div class="tot"><dt>Mogelijke boete</dt><dd id="b3"></dd></div></dl>
+  </form>
+</div></section>
+
+<section id="werkwijze"><div class="wrap">
+  <h2>Zo werkt het</h2>
+  <ol class="steps">
+    <li><h3>U vult uw verkoop in</h3><p>Eén bedrag per dag. Koopt u iets voor de zaak, maak dan een foto van de bon. Dat werkt ook zonder internet.</p></li>
+    <li><h3>Wij zoeken het uit</h3><p>Wij verwerken en sorteren de stukken. Bij twijfel kijkt onze belastingconsulent mee, zonder extra kosten.</p></li>
+    <li><h3>U geeft akkoord</h3><p>U beantwoordt een paar korte vragen en ziet wat u moet betalen. Na uw akkoord dienen wij de aangifte in.</p></li>
+    <li><h3>U betaalt met het juiste kenmerk</h3><p>U ontvangt het betalingskenmerk en een herinnering vóór de 15e.</p></li>
+  </ol>
+</div></section>
+
+<section class="line"><div class="wrap">
+  <h2>Uw hele zaak op één plek</h2>
+  <div class="paks hulp">
+    <div><h3>Facturen en offertes</h3><p>Bewaar uw klanten, producten en diensten. Maak een factuur met uw logo en zie wie nog moet betalen.</p></div>
+    <div><h3>Lonen</h3><p>Vul overwerk, bonus, toelagen of verlof in. De app rekent het loon uit en maakt de loonstrook.</p></div>
+    <div><h3>Overzicht</h3><p>Zie elke maand uw winst, uw kosten en hoeveel geld u apart legt voor de belasting.</p></div>
+  </div>
+</div></section>
+
+<section class="line"><div class="wrap">
+  <h2>Ook als het nu niet op orde is</h2>
+  <div class="paks hulp">
+    <div><h3>U loopt maanden achter</h3><p>De consulent maakt een plan en begint bij de maand die het meest dringend is.</p></div>
+    <div><h3>U kreeg een brief</h3><p>Maak er een foto van. U krijgt uitleg in gewone taal en de uiterste datum om te reageren.</p></div>
+    <div><h3>U bent nog niet geregistreerd</h3><p>Wij regelen dit samen met u bij de KKF en de Belastingdienst.</p></div>
+  </div>
+</div></section>
+
+<section id="prijs" class="line"><div class="wrap">
+  <h2>Betaal alleen voor wat u nodig hebt</h2>
+  <p>U begint met de administratie en zet daar modules bij. U kunt elke module zelf aan- of uitzetten.</p>
+  <div class="two prijs">
+  <ul class="mods" id="mods">
+    <li><label><input type="checkbox" data-mod="prijsBasis" checked disabled><span><b>Administratie</b><small>Verkoop, bonnen, kosten, facturen, offertes, klanten, producten en rapporten. Altijd nodig.</small></span><span class="amt" data-prijs="prijsBasis"></span></label></li>
+    <li><label><input type="checkbox" data-mod="prijsBtw" checked><span><b>BTW</b><small>Elke maand uw aangifte, met uw akkoord en het betalingskenmerk.</small></span><span class="amt" data-prijs="prijsBtw"></span></label></li>
+    <li><label><input type="checkbox" data-mod="prijsLoon"><span><b>Loonbelasting</b><small>Overwerk, bonus, toelagen, verzekering, pensioen, verlof, loonstroken en aangifte. Tot <span data-tot>5</span> medewerkers.</small></span><span class="amt" data-prijs="prijsLoon"></span></label></li>
+    <li><label><input type="checkbox" data-mod="prijsIb"><span><b>Inkomstenbelasting</b><small>Uw winst, de voorlopige aanslag en de jaaraangifte.</small></span><span class="amt" data-prijs="prijsIb"></span></label></li>
+    <li><label><input type="checkbox" data-mod="prijsConsulent"><span><b>Vaste consulent</b><small>Controleert elke aangifte. U stelt zoveel vragen als u wilt.</small></span><span class="amt" data-prijs="prijsConsulent"></span></label></li>
+  </ul>
+  <div class="som" aria-live="polite"><p>Samen per maand</p><p class="amt" id="modsom"></p><p id="proef" hidden></p><p id="jaarprijs" hidden></p><p class="src">Prijzen exclusief BTW. Boven <span data-tot>5</span> medewerkers <span data-prijs="prijsLoonExtra"></span> per medewerker.</p><a class="btn" href="#contact">Vraag aan</a></div>
+  </div>
+  <p>Twijfelt ons systeem? Dan kijkt de consulent altijd gratis mee. U krijgt ook 1 gratis vraag per kwartaal, of per maand als u de module Loonbelasting of Inkomstenbelasting hebt. Een extra vraag kost <span data-prijs="prijsVraag"></span>.</p>
+  <p>Nog niet geregistreerd? Wij helpen u bij de KKF en de Belastingdienst voor <span data-prijs="prijsRegistratie"></span> eenmalig, exclusief hun kosten. Zonder registratie riskeert u <a href="https://www.srherald.com/suriname/2026/12/13/niet-geregistreerde-bedrijven-riskeren-vanaf-1-mei-2027-een-boete/">vanaf 1 mei 2027 een boete</a>.</p>
+</div></section>
+
+<section id="meer" class="line"><div class="wrap">
+  <h2>Meer werk uit handen</h2>
+  <div class="extra">
+    <div><h3>Back-office</h3><p>Wij houden uw mailbox bij, maken offertes en facturen en volgen openstaande betalingen op. In het Nederlands, voor bedrijven in Suriname en Nederland.</p><a class="txt" href="#contact" data-dienst="Back-office">Vraag back-office aan</a></div>
+    <div><h3>AI-assistent</h3><p>Een assistent op WhatsApp die vragen over prijzen, openingstijden en afspraken beantwoordt. Lastige vragen gaan door naar u.</p><a class="txt" href="#contact" data-dienst="AI-assistent">Vraag een AI-assistent aan</a></div>
+  </div>
+</div></section>
+
+<section class="line"><div class="wrap faq">
+  <h2>Veelgestelde vragen</h2>
+  <div id="faq"></div>
+  <p class="na"><a class="txt" href="vragen.html">Bekijk alle vragen en wetten</a></p>
+  <p>Wilt u het liever zelf doen? <a href="aangifte.html">Zo doet u aangifte bij de Belastingdienst</a>.</p>
+</div></section>
+
+<section id="contact" class="band"><div class="wrap two">
+  <div><h2>Vraag een gesprek aan</h2><p>Vul het formulier in. Uw bericht staat daarna klaar in WhatsApp; u hoeft het alleen nog te versturen. Stuur geen bonnen of belastinggegevens mee.</p><p class="src">Deze website slaat uw gegevens niet op. Lees de <a href="privacy.html">privacyverklaring</a>.</p></div>
+  <form id="aanvraag" class="calc">
+    <label for="naam">Uw naam</label><input id="naam" required autocomplete="name" maxlength="80">
+    <label for="bedrijf">Bedrijfsnaam</label><input id="bedrijf" autocomplete="organization" maxlength="100">
+    <label for="dienst">Waar kunnen wij mee helpen?</label>
+    <select id="dienst"><option>Belastingen en administratie</option><option>Starten en registreren</option><option>Back-office</option><option>AI-assistent</option></select>
+    <label for="bericht">Toelichting (niet verplicht)</label><textarea id="bericht" rows="3" maxlength="600"></textarea>
+    <button class="btn" type="submit">Open in WhatsApp</button><p id="status" role="status"></p>
+  </form>
+</div></section>
+</main>
+<footer><div class="wrap"><span>Zakenklaar, Paramaribo<span id="kkf"></span></span><a id="mail" hidden></a><a href="vragen.html">Vragen en wetten</a><a href="aangifte.html">Zelf aangifte doen</a><a href="privacy.html">Privacy</a></div></footer>
+<script src="config.js"></script><script src="vragen.js"></script><script src="faq.js"></script><script src="site.js"></script>
+</body></html>
