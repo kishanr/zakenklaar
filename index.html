@@ -48,7 +48,7 @@
   <ol class="steps">
     <li><h3>U vult uw verkoop in</h3><p>Eén bedrag per dag. Koopt u iets voor de zaak, maak dan een foto van de bon. Dat werkt ook zonder internet.</p></li>
     <li><h3>Wij zoeken het uit</h3><p>Wij verwerken en sorteren de stukken. Bij twijfel kijkt onze belastingconsulent mee, zonder extra kosten.</p></li>
-    <li><h3>U geeft akkoord</h3><p>U beantwoordt een paar korte vragen en ziet wat u moet betalen. Na uw akkoord dienen wij de aangifte in.</p></li>
+    <li><h3>U geeft akkoord</h3><p>U beantwoordt een paar korte vragen en ziet wat u moet betalen. Na uw akkoord dienen wij de aangifte in. Doet u dat liever zelf? Dan staan alle bedragen klaar om over te nemen.</p></li>
     <li><h3>U betaalt met het juiste kenmerk</h3><p>U ontvangt het betalingskenmerk en een herinnering vóór de 15e.</p></li>
   </ol>
 </div></section>
@@ -80,6 +80,7 @@
     <li><label><input type="checkbox" data-mod="prijsBtw" checked><span><b>BTW</b><small>Elke maand uw aangifte, met uw akkoord en het betalingskenmerk.</small></span><span class="amt" data-prijs="prijsBtw"></span></label></li>
     <li><label><input type="checkbox" data-mod="prijsLoon"><span><b>Loonbelasting</b><small>Overwerk, bonus, toelagen, verzekering, pensioen, verlof, loonstroken en aangifte. Tot <span data-tot>5</span> medewerkers.</small></span><span class="amt" data-prijs="prijsLoon"></span></label></li>
     <li><label><input type="checkbox" data-mod="prijsIb"><span><b>Inkomstenbelasting</b><small>Uw winst, de voorlopige aanslag en de jaaraangifte.</small></span><span class="amt" data-prijs="prijsIb"></span></label></li>
+    <li id="indienrij" hidden><label><input type="checkbox" data-mod="prijsIndien" checked><span><b>Zakenklaar dient in</b><small>Wij dienen uw aangiften voor BTW en loonbelasting in. Doet u het zelf, dan betaalt u dit niet.</small></span><span class="amt" data-prijs="prijsIndien"></span></label></li>
     <li><label><input type="checkbox" data-mod="prijsConsulent"><span><b>Vaste consulent</b><small>Controleert elke aangifte. U stelt zoveel vragen als u wilt.</small></span><span class="amt" data-prijs="prijsConsulent"></span></label></li>
   </ul>
   <div class="som" aria-live="polite"><p>Samen per maand</p><p class="amt" id="modsom"></p><p id="proef" hidden></p><p id="jaarprijs" hidden></p><p class="src">Prijzen exclusief BTW. Boven <span data-tot>5</span> medewerkers <span data-prijs="prijsLoonExtra"></span> per medewerker.</p><a class="btn" href="#contact">Vraag aan</a></div>

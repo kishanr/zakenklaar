@@ -5,7 +5,8 @@
   vul();
 
   // Prijs van de gekozen modules
-  function som(){$('modsom').textContent=srd(Array.from(document.querySelectorAll('[data-mod]:checked')).reduce(function(s,e){return s+C[e.dataset.mod]},0));
+  function som(){var aan=function(k){return document.querySelector('[data-mod="'+k+'"]').checked},rij=$('indienrij');rij.hidden=!C.prijsIndien||!(aan('prijsBtw')||aan('prijsLoon'));
+    $('modsom').textContent=srd(Array.from(document.querySelectorAll('[data-mod]:checked')).reduce(function(s,e){return s+(e.dataset.mod==='prijsIndien'&&rij.hidden?0:C[e.dataset.mod])},0));
     $('jaarprijs').hidden=!C.jaar;$('proef').hidden=!C.proef;
     if(C.jaar)$('jaarprijs').textContent='Betaalt u een heel jaar vooruit? Dan krijgt u '+String(C.jaar).replace('.',',')+'% korting.';
     if(C.proef)$('proef').textContent='Probeer het eerst '+(C.proef===1?'een maand':C.proef+' maanden')+' gratis. Daarna kiest u zelf of u doorgaat.'}
@@ -14,7 +15,7 @@
   // De prijzen die het team bij Beheer heeft ingesteld. Lukt dit niet, dan blijven die uit config.js staan.
   fetch('/api/prijzen').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(r){
     var p=r.lijst[r.lijst.length-1];if(!p)return;
-    Object.assign(C,{prijsBasis:p.basis,prijsBtw:p.btw,prijsLoon:p.loon,prijsLoonExtra:p.extra,prijsIb:p.ib,prijsConsulent:p.cons,prijsVraag:p.vraag,prijsRegistratie:p.registratie,tot:p.tot,jaar:p.jaar,proef:p.toonProef?p.proef:0});vul();som();
+    Object.assign(C,{prijsBasis:p.basis,prijsBtw:p.btw,prijsLoon:p.loon,prijsLoonExtra:p.extra,prijsIb:p.ib,prijsConsulent:p.cons,prijsIndien:p.indien||0,prijsVraag:p.vraag,prijsRegistratie:p.registratie,tot:p.tot,jaar:p.jaar,proef:p.toonProef?p.proef:0});vul();som();
   }).catch(function(){});
 
   // Eerstvolgende deadline: de 15e, in Surinaamse tijd (UTC-3)

@@ -1,5 +1,5 @@
 // Eerst het netwerk, zonder internet de bewaarde versie. Gegevens van de server worden hier nooit bewaard.
-var C='zakenklaar-app-6',F=['./','index.html','app.css','rekenen.js','loonregels.js','zaakregels.js','dagregels.js','regels.js','opslag.js','voorbeeld.js','s-dag.js','s-zaak.js','s-personeel.js','s-belasting.js','s-beheer.js','app.js','../vragen.js','manifest.webmanifest','icoon-192.png','icoon-512.png','../archivo.woff2'];
+var C='zakenklaar-app-7',F=['./','index.html','app.css','rekenen.js','loonregels.js','zaakregels.js','dagregels.js','regels.js','opslag.js','voorbeeld.js','s-dag.js','s-zaak.js','s-personeel.js','s-belasting.js','s-beheer.js','app.js','../vragen.js','manifest.webmanifest','icoon-192.png','icoon-512.png','../archivo.woff2'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(F)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x.indexOf('zakenklaar-')===0&&x!==C}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener('fetch',function(e){

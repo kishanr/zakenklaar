@@ -11,6 +11,7 @@ window.ZAKENKLAAR = {
   prijsLoonExtra: 100,     // per medewerker daarboven
   prijsIb: 650,
   prijsConsulent: 3250,
+  prijsIndien: 350,        // als Zakenklaar de aangifte indient, voor BTW en loonbelasting samen
   prijsVraag: 350,         // extra vraag aan de consulent
   prijsRegistratie: 3400   // SRD eenmalig
 };

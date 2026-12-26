@@ -5,8 +5,8 @@ var Z=(function(){
   var R=typeof module!=='undefined'?require('./rekenen.js'):window.R;
   var HOOG=100000,GRENS=1000000,MINUUR=61.25; // minimumuurloon: S.B. 2026 no. 63
   // Namen van de modules, en de prijzen zolang het team niets heeft ingevuld bij Beheer. Houd ze gelijk aan site/config.js.
-  var MOD={basis:{n:'Administratie'},btw:{n:'BTW'},loon:{n:'Loonbelasting'},ib:{n:'Inkomstenbelasting'},cons:{n:'Vaste consulent'}};
-  var TARIEF={van:'2026-01',basis:750,btw:650,loon:950,tot:5,extra:100,ib:650,cons:3250,vraag:350,registratie:3400,jaar:0,proef:1,toonProef:false};
+  var MOD={basis:{n:'Administratie'},btw:{n:'BTW'},loon:{n:'Loonbelasting'},ib:{n:'Inkomstenbelasting'},cons:{n:'Vaste consulent'},indien:{n:'Zakenklaar dient in'}};
+  var TARIEF={van:'2026-01',basis:750,btw:650,loon:950,tot:5,extra:100,ib:650,cons:3250,indien:350,vraag:350,registratie:3400,jaar:0,proef:1,toonProef:false};
   var OUD={basis:['btw'],plus:['btw','loon','ib'],compleet:['btw','loon','ib','cons']}; // de vroegere pakketten
   var WERK={ // soort bedrijf: tarief op de dagverkoop en of er ook vrijgestelde goederen bij zitten
     winkel:{n:'Winkel of supermarkt',tarief:10,gemengd:true},
@@ -15,7 +15,7 @@ var Z=(function(){
     goederen:{n:'Goederenvervoer',tarief:5},
     personen:{n:'Taxi of bus',tarief:'vrij'},
     anders:{n:'Iets anders',tarief:10,gemengd:true,vraag:true}};
-  var nieuw=function(){return {p:null,dagen:{},stukken:[],boek:[],mnd:{},vragen:[],fact:[],team:[],koers:[],achter:null,extra:[],taken:[],mod:{btw:true,loon:false,ib:false,cons:false},verhouding:null,klanten:[],producten:[],offertes:[],vaste:[],middelen:[],mut:[],verlof:[],lening:[],loonklaar:{},afd:{},ib:{},ibbet:{},inst:{termijn:14},abo:{start:'',tot:'',ja:false,per:'maand',k:0,van:'',actie:null},later:{}}};
+  var nieuw=function(){return {p:null,dagen:{},stukken:[],boek:[],mnd:{},vragen:[],fact:[],team:[],koers:[],achter:null,extra:[],taken:[],mod:{btw:true,loon:false,ib:false,cons:false},verhouding:null,klanten:[],producten:[],offertes:[],vaste:[],middelen:[],mut:[],verlof:[],lening:[],loonklaar:{},afd:{},ib:{},ibbet:{},inst:{termijn:14},abo:{start:'',tot:'',ja:false,per:'maand',k:0,van:'',actie:null},later:{},zelf:false}};
 
   // Datums zijn altijd tekst: jjjj-mm-dd. Zo ontstaan er geen fouten door tijdzones.
   var pad=function(n){return String(n).padStart(2,'0')};
@@ -40,6 +40,11 @@ var Z=(function(){
   var zoek=function(l,id){return l.find(function(x){return x.id===id})||fout('Dit onderdeel bestaat niet meer.')};
 
   var M=function(S,m){return S.mnd[m]||{fase:'open',antw:{},prive:0,melding:'',laat:0,betaald:{}}};
+  // Een maand heeft hoogstens twee aangiften: BTW, en loonbelasting met AOV
+  var deelvan=function(mc){return mc==='111'?'btw':'loon'};
+  var delen=function(x){return ['loon','btw'].filter(function(k){return (x.bedragen||[]).some(function(b){return deelvan(b.mc)===k})})};
+  // Bedragen waar de ondernemer in deze maand nog iets voor moet doen
+  var teDoen=function(x){return (x.bedragen||[]).filter(function(b){return x.zelf&&x.fase==='indienen'&&!x.deel[deelvan(b.mc)]||b.b>0&&!x.betaald[b.mc]})};
   var MM=function(S,m){maand(m);return S.mnd[m]||(S.mnd[m]=M(S,m))};
   var open=function(S,m){return M(S,m).fase==='open'};
   var moetOpen=function(S,m){if(!open(S,m))fout('Deze maand is al doorgestuurd. Meld een wijziging via Hulp.')};
@@ -127,7 +132,7 @@ var Z=(function(){
   function tarief(lijst,m){var t=TARIEF;(lijst||[]).slice().sort(function(a,b){return a.van<b.van?-1:1}).forEach(function(x){if(x.van<=m)t=x});return t}
   function tariefInvoer(p){
     var r={van:maand(p.van),toonProef:!!p.toonProef};['basis','btw','loon','extra','ib','cons','vraag','registratie'].forEach(function(k){if(p[k]===''||p[k]===undefined||p[k]===null)fout('Vul alle prijzen in.');r[k]=geld(p[k])});
-    r.tot=Math.floor(geld(p.tot));r.jaar=geld(p.jaar);r.proef=Math.floor(geld(p.proef));
+    r.indien=p.indien===undefined?0:geld(p.indien);r.tot=Math.floor(geld(p.tot));r.jaar=geld(p.jaar);r.proef=Math.floor(geld(p.proef));
     if(r.jaar>100)fout('Een korting is hoogstens 100%.');if(r.proef>12)fout('Gratis proberen kan hoogstens 12 maanden.');return r;
   }
   function actieInvoer(p){
@@ -143,6 +148,8 @@ var Z=(function(){
     // Wie per jaar betaalt, houdt dat jaar dezelfde prijs
     var j=a.per==='jaar'&&a.van&&a.van<=m?plusM(a.van,Math.floor(ver(a.van,m)/12)*12):m,T=tarief(lijst,j),n=Math.max(team(S,m).length-T.tot,0)*T.extra,r=[{k:'basis',b:T.basis}];
     ['btw','loon','ib','cons'].forEach(function(k){if(mod[k])r.push({k:k,b:T[k]+(k==='loon'?n:0)})});
+    // Doet Zakenklaar de aangifte, dan komt daar een bedrag bij. Wie zelf indient, betaalt dat niet.
+    if((mod.btw||mod.loon)&&!S.zelf&&T.indien)r.push({k:'indien',b:T.indien});
     var som=r.reduce(function(s,x){return s+x.b},0);
     var netto=function(x){var c=a.actie,b=0;if(c&&x>=c.van&&(!c.mnd||ver(c.van,x)<c.mnd))b=c.soort==='pct'?som*c.w/100:c.soort==='bedrag'?Math.min(c.w,som):c.soort==='vast'?Math.max(som-c.w,0):som;return {actie:Math.round(b),na:som-Math.round(b)}};
     var jaar=function(k){var s=0;for(var i=0;i<12;i++)s+=netto(plusM(j,i)).na;return {vol:s,korting:Math.round(s*k/100),som:s-Math.round(s*k/100)}},x=netto(m);
@@ -210,10 +217,16 @@ var Z=(function(){
     klaar:['o',function(S,p,e){var m=maand(p.m),nu=e.d.slice(0,10);moetOpen(S,m);if(m>=mnd(nu))fout('Deze maand is nog niet voorbij.');if(nog(S,m,nu).length)fout('Er is nog een vraag open.');var x=MM(S,m);x.fase=twijfels(S,m).length?'controle':'akkoord'}],
     goed:['c',function(S,p){var x=MM(S,p.m);if(x.fase!=='controle')fout('Deze maand wacht niet op controle.');if(wacht(S,p.m).length||S.boek.some(function(q){return q.m===p.m&&q.weetniet}))fout('Verwerk eerst alle bonnen en vragen.');if(p.h!==undefined)x.h=+p.h||0;if(p.i!==undefined)x.i=+p.i||0;x.gezien=true;x.melding='';x.fase='akkoord'}],
     terug:['c',function(S,p){var x=MM(S,p.m);if(['controle','akkoord'].indexOf(x.fase)<0)fout('Terugzetten kan nu niet.');x.fase='open';x.antw={};x.prive=0;x.gezien=false;x.melding='';x.bericht=tekst(p.t,300,true)}],
-    fout:['o',function(S,p){var x=MM(S,p.m);if(x.fase!=='akkoord')fout('Dit kan nu niet.');x.fase='controle';x.gezien=false;x.melding=tekst(p.t,300)}],
-    akkoord:['o',function(S,p,e){var x=MM(S,p.m);if(x.fase!=='akkoord')fout('Er is nog geen overzicht.');x.bedragen=posten(S,p.m);x.rub=metBtw(S,p.m)?btw(S,p.m):null;x.akkoordOp=e.d;x.fase=x.bedragen.length?'indienen':'klaar';if(!x.bedragen.length)x.ingediendOp=e.d}],
-    ingediend:['c',function(S,p,e){var x=MM(S,p.m);if(x.fase!=='indienen')fout('Er is nog geen akkoord.');x.fase='klaar';x.ref=tekst(p.ref,60,true);x.ingediendOp=e.d}],
-    betaald:['o',function(S,p,e){var x=MM(S,p.m);if(x.fase!=='klaar')fout('De aangifte is nog niet ingediend.');x.betaald[een(p.mc,['111','121','131'])]=e.d.slice(0,10)}],
+    fout:['o',function(S,p){var x=MM(S,p.m),z=x.fase==='indienen'&&x.zelf&&!Object.keys(x.deel||{}).length;if(x.fase!=='akkoord'&&!z)fout('Dit kan nu niet.');if(z){delete x.bedragen;x.rub=null;x.zelf=false}x.fase='controle';x.gezien=false;x.melding=tekst(p.t,300)}],
+    akkoord:['o',function(S,p,e){var x=MM(S,p.m);if(x.fase!=='akkoord')fout('Er is nog geen overzicht.');x.bedragen=posten(S,p.m);x.rub=metBtw(S,p.m)?btw(S,p.m):null;x.akkoordOp=e.d;if(p.zelf!==undefined)S.zelf=!!p.zelf;x.zelf=!!p.zelf&&x.bedragen.length>0;x.deel={};x.fase=x.bedragen.length?'indienen':'klaar';if(!x.bedragen.length)x.ingediendOp=e.d}],
+    // Wie zelf indient, meldt BTW en loonbelasting apart: ze hebben elk een eigen aangifte en datum
+    ingediend:['oc',function(S,p,e){var x=MM(S,p.m);if(x.fase!=='indienen')fout('Er is nog geen akkoord.');
+      if(e.r==='o'&&!x.zelf)fout('Zakenklaar dient deze maand voor u in.');if(e.r==='c'&&x.zelf)fout('De ondernemer dient deze maand zelf in.');
+      if(x.zelf){var k=een(p.deel,delen(x));if(x.deel[k])fout('Deze aangifte is al ingediend.');x.deel[k]={d:e.d.slice(0,10),ref:tekst(p.ref,60,true)};if(delen(x).some(function(y){return !x.deel[y]}))return;x.fase='klaar';x.ref=delen(x).map(function(y){return x.deel[y].ref}).filter(Boolean).join(', ');x.ingediendOp=e.d;return}
+      x.fase='klaar';x.ref=tekst(p.ref,60,true);x.ingediendOp=e.d}],
+    tochwij:['o',function(S,p){var x=MM(S,p.m);if(x.fase!=='indienen'||!x.zelf)fout('Dit kan nu niet.');if(Object.keys(x.deel).length)fout('U hebt al een deel ingediend. Stel ons een vraag, dan helpen wij u.');x.zelf=false;S.zelf=false}],
+    indienkeus:['o',function(S,p){S.zelf=!!p.zelf}],
+    betaald:['o',function(S,p,e){var x=MM(S,p.m);if(x.fase!=='klaar'&&!(x.zelf&&x.deel&&x.deel[deelvan(p.mc)]))fout('De aangifte is nog niet ingediend.');x.betaald[een(p.mc,['111','121','131'])]=e.d.slice(0,10)}],
     vraag:['o',function(S,p,e){S.vragen.push({id:e.id,t:tekst(p.t,500),d:e.d.slice(0,10),bel:tekst(p.bel,30,true),betaald:gratis(S,e.d.slice(0,10))<1})}],
     antw:['c',function(S,p){zoek(S.vragen,p.id).a=tekst(p.a,2000)}],
     brief:['c',function(S,p){var x=zoek(S.stukken,p.id);x.af=true;x.wat=tekst(p.wat,600);x.uiterlijk=p.uiterlijk?datum(p.uiterlijk):''}],
@@ -240,9 +253,9 @@ var Z=(function(){
   };
   var H={R:R,D:D,fout:fout,tekst:tekst,geld:geld,datum:datum,maand:maand,een:een,sleutel:sleutel,zoek:zoek,mnd:mnd,plusM:plusM,plusD:plusD,laatste:laatste,werkdag:werkdag,moetOpen:moetOpen,metBtw:metBtw,koers:koers,WERK:WERK,MINUUR:MINUUR};
   var node=typeof module!=='undefined',LR=(node?require('./loonregels.js'):window.LoonRegels)(H),ZR=(node?require('./zaakregels.js'):window.ZaakRegels)(H);
-  var DR=(node?require('./dagregels.js'):window.DagRegels)(Object.assign(H,{ZR:ZR,M:M,open:open,posten:posten,jaar:jaar,gemist:gemist,slot:slot,boekingen:boekingen,team:team,lonen:lonen,wacht:wacht,GRENS:GRENS}));
+  var DR=(node?require('./dagregels.js'):window.DagRegels)(Object.assign(H,{ZR:ZR,M:M,open:open,posten:posten,jaar:jaar,gemist:gemist,slot:slot,boekingen:boekingen,team:team,lonen:lonen,wacht:wacht,teDoen:teDoen,GRENS:GRENS}));
   function toepas(S,e){var h=Object.prototype.hasOwnProperty.call(D,e.t)&&D[e.t];if(!h)fout('Onbekende handeling.');if(h[0].indexOf(e.r)<0)fout('Dit mag u niet doen.');
-    if(e.r==='o'&&slot(S,e.d.slice(0,10))&&['doorgaan','modules','vraag','akkoord','fout','betaald','taakbetaald'].indexOf(e.t)<0)fout('Uw gratis proeftijd is voorbij. Kies eerst bij Instellingen hoe u verder wilt.');
+    if(e.r==='o'&&slot(S,e.d.slice(0,10))&&['doorgaan','modules','vraag','akkoord','fout','ingediend','tochwij','indienkeus','betaald','taakbetaald'].indexOf(e.t)<0)fout('Uw gratis proeftijd is voorbij. Kies eerst bij Instellingen hoe u verder wilt.');
     var K=JSON.parse(JSON.stringify(S));h[1](K,e.p||{},e);return K}
 
   // Snelle opbouw uit al goedgekeurde gebeurtenissen
@@ -262,6 +275,6 @@ var Z=(function(){
     });
     if(r.btw>=r.totaal)r.btw=0;return r;
   }
-  return Object.assign({},LR,ZR,DR,{R:R,MOD:MOD,TARIEF:TARIEF,tarief:tarief,tariefInvoer:tariefInvoer,actieInvoer:actieInvoer,slot:slot,wissel:wissel,prijs:prijs,vragenrecht:vragenrecht,loondag:loondag,werkdag:werkdag,WERK:WERK,GRENS:GRENS,MINUUR:MINUUR,nieuw:nieuw,toepas:toepas,vouw:vouw,recht:function(t){return D[t]?D[t][0]:''},M:M,boekingen:boekingen,btw:btw,lonen:lonen,loonvan:loonvan,team:team,posten:posten,omzet:omzet,jaar:jaar,gemist:gemist,vreemd:vreemd,wacht:wacht,vragen:vragen,nog:nog,twijfels:twijfels,gratis:gratis,termijnen:termijnen,boete:boete,kenmerk:kenmerk,pot:pot,koers:koers,leesbon:leesbon,metBtw:metBtw,metLoon:metLoon,mnd:mnd,plusM:plusM,plusD:plusD,laatste:laatste,open:open,echt:echt});
+  return Object.assign({},LR,ZR,DR,{R:R,delen:delen,deelvan:deelvan,MOD:MOD,TARIEF:TARIEF,tarief:tarief,tariefInvoer:tariefInvoer,actieInvoer:actieInvoer,slot:slot,wissel:wissel,prijs:prijs,vragenrecht:vragenrecht,loondag:loondag,werkdag:werkdag,WERK:WERK,GRENS:GRENS,MINUUR:MINUUR,nieuw:nieuw,toepas:toepas,vouw:vouw,recht:function(t){return D[t]?D[t][0]:''},M:M,boekingen:boekingen,btw:btw,lonen:lonen,loonvan:loonvan,team:team,posten:posten,omzet:omzet,jaar:jaar,gemist:gemist,vreemd:vreemd,wacht:wacht,vragen:vragen,nog:nog,twijfels:twijfels,gratis:gratis,termijnen:termijnen,boete:boete,kenmerk:kenmerk,pot:pot,koers:koers,leesbon:leesbon,metBtw:metBtw,metLoon:metLoon,mnd:mnd,plusM:plusM,plusD:plusD,laatste:laatste,open:open,echt:echt});
 })();
 if(typeof module!=='undefined')module.exports=Z;

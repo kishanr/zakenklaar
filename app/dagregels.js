@@ -48,8 +48,8 @@ var DagRegels=function(H){
     if(!S.p)return [];
     var l=[],h=mnd(nu),m=actief(S,nu),x=M(S,m),dicht=H.slot(S,nu);
     S.taken.filter(function(t){return !t.betaald&&t.d<=plusD(nu,31)}).sort(function(a,b){return a.d<b.d?-1:1}).slice(0,1).forEach(function(t){l.push({s:'betaal',n:t.n,b:t.b,d:t.d,laat:t.d<nu})});
-    if(m<h&&['open','akkoord','klaar'].indexOf(x.fase)>=0){
-      var p=(x.fase==='klaar'?x.bedragen.filter(function(b){return b.b>0&&!x.betaald[b.mc]}):H.posten(S,m)).map(function(b){return b.d}).sort()[0];
+    if(m<h&&(['open','akkoord','klaar'].indexOf(x.fase)>=0||x.fase==='indienen'&&x.zelf)){
+      var p=(x.fase==='klaar'||x.fase==='indienen'?H.teDoen(x):H.posten(S,m)).map(function(b){return b.d}).sort()[0];
       l.push({s:'maand',m:m,fase:x.fase,d:p||'',laat:!!p&&p<nu})}
     l.sort(function(a,b){return (b.laat?1:0)-(a.laat?1:0)});
     if(dicht)return l.filter(function(t){return t.s==='betaal'||t.fase!=='open'}); // na de proeftijd kan invullen niet
@@ -67,7 +67,7 @@ var DagRegels=function(H){
   function stoplicht(S,nu){
     var l=vandaag(S,nu),v=function(s){return l.find(function(t){return t.s===s})},laat=l.find(function(t){return t.laat}),m=actief(S,nu),f=M(S,m).fase,g=v('gemist');
     if(laat)return {kleur:'rood',w:laat};
-    if(m<mnd(nu)&&(f==='controle'||f==='indienen')){var p=H.posten(S,m).map(function(b){return b.d}).sort()[0];return {kleur:p&&p<nu||v('betaal')?'oranje':'groen',w:v('betaal')||{s:'wij',m:m,laat:!!p&&p<nu}}}
+    if(m<mnd(nu)&&(f==='controle'||f==='indienen'&&!M(S,m).zelf)){var p=H.posten(S,m).map(function(b){return b.d}).sort()[0];return {kleur:p&&p<nu||v('betaal')?'oranje':'groen',w:v('betaal')||{s:'wij',m:m,laat:!!p&&p<nu}}}
     var w=v('betaal')||v('maand')||v('grens')||(g&&g.n>=3?g:null);
     return w?{kleur:'oranje',w:w}:{kleur:'groen',w:null};
   }
