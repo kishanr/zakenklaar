@@ -4,6 +4,9 @@ var ZaakRegels=function(H){
   var CAT={inkoop:'Spullen om te verkopen',huur:'Huur',energie:'Stroom, water en internet',vervoer:'Auto en vervoer',kantoor:'Kantoor en telefoon',reclame:'Reclame',onderhoud:'Onderhoud en reparatie',verzekering:'Verzekering',advies:'Boekhouder of advies',bank:'Bank en rente',investering:'Iets duurs dat jaren meegaat',overig:'Iets anders'};
   var EENHEID=['stuk','uur','dag','maand','kg','liter','meter','m²','doos','keer'];
   var VAL={srd:'SRD',usd:'US$',eur:'€'};
+  // 0% is iets anders dan vrijgesteld: bij 0% mag de BTW op inkopen worden afgetrokken, bij vrijgesteld niet (artikel 4, 5 en 14 Wet BTW).
+  // nul: waarom 0%. 'bin' is verkoop in Suriname (bijlage 1), 'goed' en 'dienst' gaan naar het buitenland.
+  function nul(x,p){if(x.tarief!==0||!p.nul)return x;var n=een(p.nul,['uit','goed','dienst','bin']);x.nul=n==='bin'?n:['uur','dag','maand','keer'].indexOf(x.eenheid)>=0?'dienst':'goed';return x}
   var tarief=function(v){return v==='vrij'?'vrij':een(+v,[0,5,10,25])};
   var fin=function(v){v=tekst(v,20,true).replace(/\s/g,'');if(v&&!/^\d{10}$/.test(v))fout('Een FIN heeft 10 cijfers.');return v};
 
@@ -17,14 +20,14 @@ var ZaakRegels=function(H){
   function product(S,p,id){
     var oud=S.producten.find(function(x){return x.id===id}),x={id:id,naam:tekst(p.naam,120),soort:een(p.soort||'product',['product','dienst']),code:tekst(p.code,40,true),eenheid:een(p.eenheid||'stuk',EENHEID),prijs:geld(p.prijs),inkoop:geld(p.inkoop),tarief:tarief(p.tarief),
       volg:p.soort==='product'&&!!p.volg,voorraad:oud?oud.voorraad:geld(p.voorraad),min:geld(p.min)};
-    metprijs(x,p.incl);if(oud)S.producten[S.producten.indexOf(oud)]=x;else S.producten.push(x);return x;
+    nul(x,p);metprijs(x,p.incl);if(oud)S.producten[S.producten.indexOf(oud)]=x;else S.producten.push(x);return x;
   }
   function regels(S,l,m){
     if(!Array.isArray(l)||!l.length||l.length>40)fout('Voeg een regel toe.');
     return l.map(function(r){
       var x={wat:tekst(r.wat,120),aantal:geld(r.aantal),prijs:geld(r.prijs),tarief:!H.metBtw(S,m)?'vrij':tarief(r.tarief)},k=geld(r.korting);
       if(!x.aantal)fout('Vul bij elke regel een aantal in.');if(k){if(k>100)fout('Een korting is hoogstens 100%.');x.korting=k}
-      if(r.eenheid)x.eenheid=een(r.eenheid,EENHEID);if(r.product&&S.producten.some(function(y){return y.id===r.product}))x.product=r.product;return metprijs(x,r.incl)})}
+      if(r.eenheid)x.eenheid=een(r.eenheid,EENHEID);if(r.product&&S.producten.some(function(y){return y.id===r.product}))x.product=r.product;nul(x,r);return metprijs(x,r.incl)})}
   var regel=function(r){return r.aantal*r.prijs*(1-(r.korting||0)/100)};
   function totaal(f){
     var t={ex:0,btw:{},som:0,korting:0};f.regels.forEach(function(r){var n=regel(r);t.ex+=n;t.korting+=r.aantal*r.prijs-n;if(r.tarief!=='vrij')t.btw[r.tarief]=(t.btw[r.tarief]||0)+n*r.tarief/100});

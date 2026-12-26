@@ -57,7 +57,7 @@ var Z=(function(){
       if(met)l.push({d:d,wie:'Verkoop',soort:'verkoop',tarief:t,ex:b&&t!=='vrij'?met/(1+t/100):met});
       if(x.zonder)l.push({d:d,wie:'Verkoop basisgoederen',soort:'verkoop',tarief:'vrij',ex:x.zonder});
     });
-    S.fact.forEach(function(f){if(mnd(f.d)===m)f.regels.forEach(function(r){l.push({d:f.d,wie:'Factuur '+f.nr+', '+f.klant,soort:'verkoop',tarief:r.tarief,ex:ZR.regel(r)*(f.koers||1)})})});
+    S.fact.forEach(function(f){if(mnd(f.d)===m)f.regels.forEach(function(r){l.push({d:f.d,wie:'Factuur '+f.nr+', '+f.klant,soort:r.nul==='goed'||r.nul==='dienst'?'export'+r.nul:'verkoop',tarief:r.tarief,ex:ZR.regel(r)*(f.koers||1)})})});
     S.boek.forEach(function(q){if(q.m===m)l.push(q)});
     return l;
   }
