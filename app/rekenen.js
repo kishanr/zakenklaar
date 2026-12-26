@@ -59,12 +59,25 @@ var R=(function(){
     b['4f']=b['4b']+b['4c']+b['4d'];b['4g']=b['4a']-b['4f'];b['4h']=af(x.h||0);b['4i']=af(x.i||0);b['4j']=b['4g']+b['4h']+b['4i'];
     return {omzet:o,belasting:b,verhouding:deel};
   }
+  // Welke regels achter elk vak van de BTW-aangifte zitten. 'buiten' zijn regels die niet of niet als aftrek meetellen, met de reden.
+  function spec(bonnen,x){
+    var deel=btw(bonnen,x).verhouding,v={},buiten=[],zet=function(k,r){(v[k]=v[k]||[]).push(r)};
+    var UIT={'verkoop10':'1a','verkoop0':'1b','verkoop5':'1c','verkoop25':'1d','verkoopvrij':'1f','buitengoed10':'3a','buitengoed5':'3b','buitengoed25':'3c','buitendienst10':'3d'},IN={inkoop:'4b',buitengoed:'4c',buitendienst:'4c',invoer:'4d'};
+    bonnen.forEach(function(q){
+      var t=bt(q),k=q.soort==='exportgoed'?'2a':q.soort==='exportdienst'?'2b':UIT[q.soort+q.tarief],g=q.gebruik||'belast',f=g==='belast'?1:g==='gemengd'?deel:0;
+      if(q.prive){buiten.push({q:q,btw:t,reden:'Privé'});return}
+      if(k)zet(k,{q:q,ex:q.ex,btw:k[0]==='2'?0:t});
+      if(!IN[q.soort]){if(!k)buiten.push({q:q,btw:t,reden:'Dit tarief past in geen vak'});return}
+      if(t*f)zet(IN[q.soort],{q:q,ex:q.ex,btw:t*f,vol:t,deel:f});
+      else buiten.push({q:q,btw:t,reden:!t?'Geen BTW op de bon':g==='vrij'?'Voor vrijgestelde verkoop':g==='geen'?'Uitgesloten, of geen goede factuur':'Alleen vrijgestelde verkoop deze maand'})});
+    return {vak:v,buiten:buiten,verhouding:deel};
+  }
   function ib(winst,verlies,vorm){
     var b=Math.max(winst-(verlies||0),0);
     if(vorm==='nv')return {belastbaar:b,belasting:af(b*.36)};
     b=Math.max(b-108000,0);return {belastbaar:b,belasting:af(schijven(b,42000))};
   }
   function kenmerk(fin,mc,jaar,mnd){return fin+mc+String(jaar).slice(-2).padStart(3,'0')+String(mnd).padStart(2,'0')}
-  return {af:af,bt:bt,loon:loon,btw:btw,ib:ib,kenmerk:kenmerk,schijven:schijven,strook:strook,pensioen:pensioen,overwerk:overwerk,VRIJ:VRIJ,rond:rond};
+  return {af:af,bt:bt,loon:loon,btw:btw,spec:spec,ib:ib,kenmerk:kenmerk,schijven:schijven,strook:strook,pensioen:pensioen,overwerk:overwerk,VRIJ:VRIJ,rond:rond};
 })();
 if(typeof module!=='undefined')module.exports=R;

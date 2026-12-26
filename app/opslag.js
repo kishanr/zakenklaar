@@ -12,6 +12,7 @@ var Opslag=(function(){
     foto:function(id,blob){return doe('fotos','readwrite',function(s){return s.put({id:id,blob:blob})})},
     haalFoto:function(id){return doe('fotos','readonly',function(s){return s.get(id)}).then(function(r){return r&&r.blob})},
     wegFoto:function(id){return doe('fotos','readwrite',function(s){return s.delete(id)})},
+    wegFotos:function(l){return l.length?doe('fotos','readwrite',function(s){l.forEach(function(id){s.delete(id)})}):Promise.resolve()},
     log:function(){return doe('log','readonly',function(s){return s.getAll()}).then(function(l){return l.sort(function(a,b){return a.n-b.n})})},
     zet:function(l){return doe('log','readwrite',function(s){l.forEach(function(e){s.put(e)})})},
     wegLog:function(id){return doe('log','readwrite',function(s){return s.delete(id)})},

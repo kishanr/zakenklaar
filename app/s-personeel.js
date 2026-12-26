@@ -6,7 +6,7 @@
   var EIGEN='<option value="">Kies wat er was</option>';
 
   V.personeel=function(){
-    var S=q.S(),t=A.tab||'ronde';if(!S.mod.loon)return '<h1>Personeel</h1>'+q.dicht('loon');
+    var S=q.S(),t=A.tab||'ronde';if(!S.mod.loon&&t!=='strook')return '<h1>Personeel</h1>'+q.dicht('loon');
     if(t==='strook')return strook(S);if(t==='jaaropgave')return opgave(S);if(t==='loon')return loon(S);if(t==='nieuw')return nieuw(S);if(t==='wie')return wie(S);
     var h='<div class="kop"><h1>Personeel</h1>'+(S.team.length?knop(ic('plus')+'Nieuwe medewerker','data-ga="personeel/nieuw"'):'')+'</div>'+tabs([['ronde','Loonronde'],['mensen','Medewerkers'],['verlof','Verlof en ziek']]);
     if(!S.team.length)return h+q.leegte('Voeg uw eerste medewerker toe','U vult de gegevens en het loon één keer in. Daarna rekent de app elke maand alles uit en maakt de loonstrook.',knop('Voeg een medewerker toe','data-ga="personeel/nieuw"','gr'));
@@ -57,6 +57,7 @@
     return '<article class="factuur strook"><h2 class="titel">Loonstrook '+mn(m)+' '+m.slice(0,4)+'</h2><div class="twee"><p><b>'+esc(S.p.naam)+'</b><br>'+esc(S.p.adres)+(S.p.fin?'<br>FIN '+esc(S.p.fin):'')+'</p><p><b>'+naam(w)+'</b><br>'+esc(w.f)+'<br>ID '+esc(w.idnr)+'<br>In dienst sinds '+vol(w.begin)+(w.rek?'<br>Rekening '+esc(w.rek):'')+'</p></div>'+tabel(S,w,m,o)+
       '<p class="zacht">'+(o.penG||o.zorgG?'Uw werkgever betaalt ook '+[o.penG?cent(o.penG)+' pensioenpremie':'',o.zorgG?cent(o.zorgG)+' zorgpremie':''].filter(Boolean).join(' en ')+'. ':'')+'Vakantiedagen over: '+v.over.toLocaleString('nl-NL')+'. Dit jaar tot nu toe: bruto '+cent(j.bruto)+', loonbelasting '+cent(j.lb)+', AOV '+cent(j.aov)+'.</p></article>';
   }
+  window.ZK.loonvel=function(S,m){return Z.team(S,m).map(function(w){return papier(S,w,m)}).join('')};
   function strook(S){
     var m=maandvan(),l=Z.team(S,m).filter(function(w){return A.id==='alle'||w.id===A.id});
     return '<p class="terug nietprint">'+knop('Terug naar de loonronde','data-a="naarronde"','link')+'</p><div class="kop nietprint"><h1>'+(A.id==='alle'?'Loonstroken':'Loonstrook')+'</h1>'+q.maandkies(m)+'</div><p class="nietprint knoppen">'+knop('Print of bewaar als pdf','data-do="print"')+'</p>'+(l.map(function(w){return papier(S,w,m)}).join('')||'<p>In deze maand werkte deze medewerker niet bij u.</p>');

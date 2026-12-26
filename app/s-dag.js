@@ -54,6 +54,7 @@
 
   V.dag=function(){
     var S=q.S(),d=nu(),l=Z.vandaag(S,d),x=S.dagen[d],toon=l.slice(0,3),rest=l.length-toon.length,wijzig=x&&A.sub==='dag',w=Z.wacht(S).length;
+    if(Z.gestopt(S,d))return '<h1>Uw archief</h1><p>U bent gestopt met Zakenklaar. Alles wat u hebt bewaard, vindt u hier terug.</p>'+(l.length?'<h2>Dit staat nog open</h2><ol class="taken">'+toon.map(function(t,i){return '<li>'+taak(S,t,!i)+'</li>'}).join('')+'</ol>':'')+'<p class="knoppen">'+knop(ic('archief')+'Open mijn archief','data-ga="archief"','gr')+knop('Opnieuw beginnen','data-ga="instel/modules"','wit gr')+'</p>';
     return '<h1>'+(l.length?'Dit moet u vandaag doen':'U bent klaar voor vandaag')+'</h1><p class="datum">'+groot(dt(d,{weekday:'long',day:'numeric',month:'long'}))+'</p>'+licht(S)+'<div class="kolom"><div>'+
       (l.length?'<ol class="taken">'+toon.map(function(t,i){return '<li>'+taak(S,t,!i)+'</li>'}).join('')+'</ol>'+(rest?'<p class="zacht">Daarna nog '+rest+(rest===1?' ding.':' dingen.')+' Die ziet u vanzelf.</p>':''):'<section class="vak klaar">'+ic('maand')+'<div><h2>Er is niets meer te doen</h2><p>Tot morgen.</p></div></section>')+
       (wijzig?q.dagform(d,'Hoeveel hebt u vandaag verkocht?'):x?'<p>'+(x.dicht?'Vandaag gesloten.':'Vandaag verkocht: <b>'+srd(x.met+x.zonder)+'</b>'+(x.usd?' en US$ '+x.usd:'')+(x.eur?' en € '+x.eur:'')+'.')+' '+knop('Wijzig','data-sub="dag"','link')+'</p>':'')+
@@ -61,7 +62,6 @@
       '<section class="snel"><h2>Iets anders doen</h2><div class="knoppen">'+q.foto(ic('foto')+'Foto van een bon','bon','wit')+knop(ic('factuur')+'Factuur maken','data-ga="facturen/nieuw"','wit')+'</div></section></div>'+vanu(S)+'</div>'+
       (q.losseApp()?'':'<div class="stil"><b>Zet Zakenklaar op uw telefoon.</b> '+(A.prompt?'<button class="link" data-do="installeer">Installeer de app</button>':'iPhone: tik op Deel en kies Zet op beginscherm. Android: open het menu en kies App installeren.')+'</div>');
   };
-  V.betalen=function(){return '<h1>Nog te betalen</h1>'+(q.taken()||'<p class="ok">Alles is betaald.</p>')};
 
   var zoek=function(k){return Z.voorstellen(q.S(),nu()).find(function(x){return x.k===k})};
   function boek(x,b){

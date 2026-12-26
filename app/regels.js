@@ -5,8 +5,8 @@ var Z=(function(){
   var R=typeof module!=='undefined'?require('./rekenen.js'):window.R;
   var HOOG=100000,GRENS=1000000,MINUUR=61.25; // minimumuurloon: S.B. 2026 no. 63
   // Namen van de modules, en de prijzen zolang het team niets heeft ingevuld bij Beheer. Houd ze gelijk aan site/config.js.
-  var MOD={basis:{n:'Administratie'},btw:{n:'BTW'},loon:{n:'Loonbelasting'},ib:{n:'Inkomstenbelasting'},cons:{n:'Vaste consulent'},indien:{n:'Zakenklaar dient in'}};
-  var TARIEF={van:'2026-01',basis:750,btw:650,loon:950,tot:5,extra:100,ib:650,cons:3250,indien:350,vraag:350,registratie:3400,jaar:0,proef:1,toonProef:false};
+  var MOD={basis:{n:'Administratie'},btw:{n:'BTW'},loon:{n:'Loonbelasting'},ib:{n:'Inkomstenbelasting'},cons:{n:'Vaste consulent'},indien:{n:'Zakenklaar dient in'},archief:{n:'Archief na stoppen'}};
+  var TARIEF={van:'2026-01',basis:750,btw:650,loon:950,tot:5,extra:100,ib:650,cons:3250,indien:350,vraag:350,registratie:3400,jaar:0,proef:1,toonProef:false,archief:null}; // archief: per jaar, na stoppen; null is nog niet ingesteld en kost niets
   var OUD={basis:['btw'],plus:['btw','loon','ib'],compleet:['btw','loon','ib','cons']}; // de vroegere pakketten
   var WERK={ // soort bedrijf: tarief op de dagverkoop en of er ook vrijgestelde goederen bij zitten
     winkel:{n:'Winkel of supermarkt',tarief:10,gemengd:true},
@@ -15,7 +15,11 @@ var Z=(function(){
     goederen:{n:'Goederenvervoer',tarief:5},
     personen:{n:'Taxi of bus',tarief:'vrij'},
     anders:{n:'Iets anders',tarief:10,gemengd:true,vraag:true}};
-  var nieuw=function(){return {p:null,dagen:{},stukken:[],boek:[],mnd:{},vragen:[],fact:[],team:[],koers:[],achter:null,extra:[],taken:[],mod:{btw:true,loon:false,ib:false,cons:false},verhouding:null,klanten:[],producten:[],offertes:[],vaste:[],middelen:[],mut:[],verlof:[],lening:[],loonklaar:{},afd:{},ib:{},ibbet:{},inst:{termijn:14},abo:{start:'',tot:'',ja:false,per:'maand',k:0,van:'',actie:null},later:{},zelf:false}};
+  // Rekeningen van de Ontvanger der Directe Belastingen, in SRD. Bron: belastingdienst.sr/rekeningnummers, bericht van juli 2026.
+  // Alleen wijzigen na controle op die pagina. Een test vergelijkt deze lijst met site/aangifte.html.
+  var ONTVANGER={naam:'Ontvanger der Directe Belastingen',bron:'https://belastingdienst.sr/rekeningnummers/',nagekeken:'2026-12-26'};
+  var BANK={dsb:{n:'DSB',r:'00.81.523'},hakrin:{n:'Hakrinbank',r:'20.533.40.71'},republic:{n:'Republic Bank',r:'0127.90.8127'},fina:{n:'Finabank',r:'1000.13.55.22'},spsb:{n:'SPSB (Postspaarbank)',r:'263.263.910'},godo:{n:'GODO',r:'200.196.3998'},vcb:{n:'VCB (Volkscredietbank)',r:'1225.1.7129'},scb:{n:'Southern Commercial Bank',r:'500.014.914'},trust:{n:'Trustbank Amanah',r:'0.30000.3998.00',contant:'3.968.210.402.3998.0'},suri:{n:'Surichange',r:'300.10.62'},cbvs:{n:'Centrale Bank van Suriname',r:'031.3100.001.003.968'}};
+  var nieuw=function(){return {p:null,dagen:{},stukken:[],boek:[],mnd:{},vragen:[],fact:[],team:[],koers:[],achter:null,extra:[],taken:[],mod:{btw:true,loon:false,ib:false,cons:false},verhouding:null,klanten:[],producten:[],offertes:[],vaste:[],middelen:[],mut:[],verlof:[],lening:[],loonklaar:{},afd:{},ib:{},ibbet:{},inst:{termijn:14},abo:{start:'',tot:'',ja:false,per:'maand',k:0,van:'',actie:null},later:{},zelf:false,bank:''}};
 
   // Datums zijn altijd tekst: jjjj-mm-dd. Zo ontstaan er geen fouten door tijdzones.
   var pad=function(n){return String(n).padStart(2,'0')};
@@ -62,11 +66,24 @@ var Z=(function(){
       if(met)l.push({d:d,wie:'Verkoop',soort:'verkoop',tarief:t,ex:b&&t!=='vrij'?met/(1+t/100):met});
       if(x.zonder)l.push({d:d,wie:'Verkoop basisgoederen',soort:'verkoop',tarief:'vrij',ex:x.zonder});
     });
-    S.fact.forEach(function(f){if(mnd(f.d)===m)f.regels.forEach(function(r){l.push({d:f.d,wie:'Factuur '+f.nr+', '+f.klant,soort:r.nul==='goed'||r.nul==='dienst'?'export'+r.nul:'verkoop',tarief:r.tarief,ex:ZR.regel(r)*(f.koers||1)})})});
+    S.fact.forEach(function(f){if(mnd(f.d)===m)f.regels.forEach(function(r){l.push({d:f.d,wie:'Factuur '+f.nr+', '+f.klant,wat:r.wat,soort:r.nul==='goed'||r.nul==='dienst'?'export'+r.nul:'verkoop',tarief:r.tarief,ex:ZR.regel(r)*(f.koers||1)})})});
     S.boek.forEach(function(q){if(q.m===m)l.push(q)});
     return l;
   }
   var btw=function(S,m){return R.btw(boekingen(S,m),{prive:M(S,m).prive,h:M(S,m).h,i:M(S,m).i,verhouding:S.verhouding})};
+  // De regels achter de aangifte. Na het akkoord rekenen wij met de verhouding van toen.
+  var spec=function(S,m){var x=M(S,m);return R.spec(boekingen(S,m),{prive:x.prive,verhouding:x.rub?x.rub.verhouding:S.verhouding})};
+  // Is er na het akkoord iets gewijzigd waardoor de bedragen niet meer kloppen met de regels?
+  var gewijzigd=function(S,m){var x=M(S,m).rub,n;if(!x)return false;n=btw(S,m);return ['belasting','omzet'].some(function(d){return Object.keys(n[d]).some(function(k){return n[d][k]!==x[d][k]})})};
+  // Wat een inkoop kost voor de winst: met de BTW die niet terugkomt
+  var last=function(q){return q.ex+(q.gebruik==='vrij'||q.gebruik==='geen'?R.bt(q):0)};
+  // De boekingen achter één soort kosten in een jaar
+  function kostenvan(S,j,tot,cat){var l=[];for(var i=1;i<=12;i++){var m=j+'-'+pad(i);if(m<=tot)boekingen(S,m).forEach(function(q){if(!q.prive&&q.soort!=='verkoop'&&q.soort.indexOf('export')!==0&&(q.cat||'inkoop')===cat)l.push(q)})}return l}
+  // Wat het team bij een bedrijf moet doen
+  function teamtaken(S){
+    var t=[],f=function(v){return Object.keys(S.mnd).some(function(k){var m=S.mnd[k];return m.fase===v&&!(v==='indienen'&&m.zelf)})},n=function(s){return S.stukken.filter(function(x){return x.soort===s&&!x.af}).length},bn=n('bon'),br=n('brief'),v=S.vragen.filter(function(x){return !x.a}).length;
+    if(f('indienen'))t.push('Indienen');if(f('controle'))t.push('Controleren');if(br)t.push(br===1?'1 brief':br+' brieven');if(v)t.push(v===1?'1 vraag':v+' vragen');if(S.achter&&!S.achter.plan)t.push('Achterstand');if(S.p&&S.p.btw==='weet')t.push('BTW-plicht uitzoeken');if(bn)t.push(bn===1?'1 bon':bn+' bonnen');return t;
+  }
   var loonvan=function(S,w,m){return LR.loonvan(S,w,m)},lonen=function(S,m){return LR.lonen(S,m)};
   function posten(S,m){
     var r=[],v=plusM(m,1),l;
@@ -79,7 +96,7 @@ var Z=(function(){
     var r={omzet:0,belast:0,kosten:0,loon:0,maanden:0,cat:{},per:[]},g=ZR.ibgeg(S,j);
     for(var i=1;i<=12;i++){var m=j+'-'+pad(i);if(m>tot)break;var l=boekingen(S,m),p={m:m,omzet:0,kosten:0,loon:S.p&&m>=mnd(S.p.start)?lonen(S,m).werkgever:0};if(!l.length&&!p.loon)continue;if(l.length)r.maanden++;
       l.forEach(function(q){if(q.prive)return;if(q.soort==='verkoop'||q.soort.indexOf('export')===0){p.omzet+=q.ex;if(q.tarief!=='vrij')r.belast+=q.ex}
-        else if(q.cat!=='investering'){var b=q.ex+(q.gebruik==='vrij'||q.gebruik==='geen'?R.bt(q):0),c=q.cat||'inkoop';p.kosten+=b;r.cat[c]=(r.cat[c]||0)+b}});
+        else if(q.cat!=='investering'){var b=last(q),c=q.cat||'inkoop';p.kosten+=b;r.cat[c]=(r.cat[c]||0)+b}});
       r.omzet+=p.omzet;r.kosten+=p.kosten;r.loon+=p.loon;p.winst=p.omzet-p.kosten-p.loon;r.per.push(p)}
     r.afschrijving=ZR.afschrijving(S,j,tot);r.voorraad=g.voorraadE?g.voorraadE-g.voorraadB:0; // zonder eindvoorraad rekenen wij niets
     r.gewoon=r.omzet-r.kosten-r.loon-r.afschrijving;r.winst=r.gewoon+r.voorraad;
@@ -132,7 +149,7 @@ var Z=(function(){
   function tarief(lijst,m){var t=TARIEF;(lijst||[]).slice().sort(function(a,b){return a.van<b.van?-1:1}).forEach(function(x){if(x.van<=m)t=x});return t}
   function tariefInvoer(p){
     var r={van:maand(p.van),toonProef:!!p.toonProef};['basis','btw','loon','extra','ib','cons','vraag','registratie'].forEach(function(k){if(p[k]===''||p[k]===undefined||p[k]===null)fout('Vul alle prijzen in.');r[k]=geld(p[k])});
-    r.indien=p.indien===undefined?0:geld(p.indien);r.tot=Math.floor(geld(p.tot));r.jaar=geld(p.jaar);r.proef=Math.floor(geld(p.proef));
+    r.indien=p.indien===undefined?0:geld(p.indien);r.tot=Math.floor(geld(p.tot));r.archief=p.archief===''||p.archief===undefined||p.archief===null?null:geld(p.archief);r.jaar=geld(p.jaar);r.proef=Math.floor(geld(p.proef));
     if(r.jaar>100)fout('Een korting is hoogstens 100%.');if(r.proef>12)fout('Gratis proberen kan hoogstens 12 maanden.');return r;
   }
   function actieInvoer(p){
@@ -141,9 +158,23 @@ var Z=(function(){
   }
   function plusMd(d,n){var m=plusM(mnd(d),n),e=laatste(m),x=m+d.slice(7);return x>e?e:x}
   // Na een gratis proefmaand moet de ondernemer eerst kiezen. Alles blijft te zien.
-  var slot=function(S,d){return !!S.abo.tot&&!S.abo.ja&&d>S.abo.tot};
+  // Wie stopt, valt daar ook onder zodra de afrondmaand voorbij is.
+  var slot=function(S,d){return !!S.abo.tot&&!S.abo.ja&&d>S.abo.tot||gestopt(S,d)};
+  // Stoppen. tot: de laatste betaalde dag. uit: een maand langer, om de laatste maand af te maken en alles te downloaden. van: vanaf dan telt het archief.
+  function gestopt(S,d){return !!S.abo.stop&&d>S.abo.stop.uit}
+  function stopt(S,d){
+    var a=S.abo,m=mnd(d),n=m;
+    if(a.van>m)n=plusM(a.van,-1);
+    else if(a.per==='jaar'){var e=plusM(a.van,12);while(e<m)e=plusM(e,12);n=plusM(e,-1)}
+    return {tot:laatste(n),uit:laatste(plusM(n,1)),van:plusM(n,2)};
+  }
+  // Mag de ondernemer zijn administratie nu bekijken?
+  function archiefopen(S,d){var s=S.abo.stop;return !s||d<=s.uit||s.arch&&(!s.eind||mnd(d)<=s.eind)}
+  // Wat het archief per jaar kost. Het eerste jaar geldt de prijs van de keuze, daarna elk jaar de prijs van dat moment.
+  function archiefprijs(S,m,lijst){var s=S.abo.stop;if(!s||!s.arch||s.eind&&m>s.eind)return 0;var n=m<s.av?0:Math.floor(((+m.slice(0,4)-s.av.slice(0,4))*12+ +m.slice(5)-s.av.slice(5))/12);return (n?tarief(lijst,plusM(s.av,12*n)).archief:s.b)||0}
   var wissel=function(S,d){var v=S.abo.van,n=v?(+d.slice(0,4)-v.slice(0,4))*12+ +d.slice(5,7)-v.slice(5):0;return S.abo.ja&&(S.abo.per==='maand'||n>0&&n%12===0)};
   function prijs(S,m,mod,lijst){
+    if(!mod&&S.abo.stop&&m>mnd(S.abo.stop.tot)){var ap=m<S.abo.stop.van?0:archiefprijs(S,m,lijst);return {regels:ap?[{k:'archief',b:ap}]:[],som:ap,actie:0,netto:ap/12,tarief:tarief(lijst,m),perJaar:{vol:ap,korting:0,som:ap}}}
     mod=mod||S.mod;var a=S.abo,ver=function(x,y){return (+y.slice(0,4)-x.slice(0,4))*12+ +y.slice(5)-x.slice(5)};
     // Wie per jaar betaalt, houdt dat jaar dezelfde prijs
     var j=a.per==='jaar'&&a.van&&a.van<=m?plusM(a.van,Math.floor(ver(a.van,m)/12)*12):m,T=tarief(lijst,j),n=Math.max(team(S,m).length-T.tot,0)*T.extra,r=[{k:'basis',b:T.basis}];
@@ -184,6 +215,25 @@ var Z=(function(){
   // Weet de ondernemer niet of er BTW moet worden betaald, dan rekenen wij die voor de zekerheid mee
   var pot=function(S,m){if(S.p&&S.p.btw==='weet')S=Object.assign({},S,{p:Object.assign({},S.p,{btw:'ja',btwVan:''})});return posten(S,m).reduce(function(s,x){return s+Math.max(x.b,0)},0)};
 
+  // Een foto mag weg zolang er niets mee is gedaan. Een betaalbewijs alleen op de dag zelf: daarna hoort het in het archief.
+  var magweg=function(S,x,nu){return !x.af&&(x.soort==='oud'||(x.bij?x.d===nu:open(S,x.m)))};
+  // Belasting die is ingediend maar nog niet betaald: [{m, b}], de oudste datum eerst
+  var tebetalen=function(S){var l=[];Object.keys(S.mnd).forEach(function(m){var x=S.mnd[m];(x.bedragen||[]).forEach(function(b){if(b.b>0&&!x.betaald[b.mc]&&(x.fase==='klaar'||x.zelf&&x.deel&&x.deel[deelvan(b.mc)]))l.push({m:m,b:b})})});return l.sort(function(a,c){return a.b.d<c.b.d?-1:a.b.d>c.b.d?1:0})};
+  // Alles wat tien jaar bewaard moet blijven (artikel 26 en 30 Wet BTW), nieuwste eerst. j is het jaar waar het bij hoort.
+  function archief(S){
+    var l=[],bk={},erbij=function(s,id,d,m,t,b,x){l.push(Object.assign({s:s,id:id,d:d,m:m,j:m.slice(0,4),t:t,b:b||0},x))};
+    S.boek.forEach(function(q){if(q.stuk)bk[q.stuk]=q});
+    S.stukken.forEach(function(x){
+      var q=bk[x.id],d=q?q.d:x.soort==='bon'&&x.g.datum&&x.g.datum<=x.d?x.g.datum:x.d,vast=x.bij||x.soort==='oud';
+      erbij(x.soort,x.id,d,vast?x.m:mnd(d),q?q.wie:x.g.wie,q?DR.bruto(q):x.g.totaal,{foto:true,bij:x.bij||'',nee:x.nee||'',weg:x.soort==='oud'})});
+    S.boek.forEach(function(q){if(!q.stuk)erbij('uitgave',q.id,q.d,mnd(q.d),q.wie,DR.bruto(q))});
+    S.fact.forEach(function(f){erbij('factuur',f.id,f.d,mnd(f.d),f.klant,ZR.totaal(f).som,{nr:f.nr,valuta:f.valuta||'srd'})});
+    Object.keys(S.mnd).forEach(function(m){var x=S.mnd[m];(x.bedragen||[]).forEach(function(b){var y=x.deel&&x.deel[deelvan(b.mc)],op=y?y.d:x.fase==='klaar'&&x.ingediendOp?x.ingediendOp.slice(0,10):'';if(op)erbij('aangifte','a-'+m+'-'+b.mc,op,m,b.n,b.b,{k:kenmerk(S,b,m),mc:b.mc,ref:y?y.ref:x.ref||'',betaald:x.betaald[b.mc]||''})})});
+    S.taken.forEach(function(x){if(x.betaald)erbij('aangifte','t-'+x.id,x.betaald,mnd(x.d),x.n,x.b,{k:x.k,mc:x.id,ref:'',betaald:x.betaald})});
+    Object.keys(Object.assign({},S.mnd,S.loonklaar)).forEach(function(m){if((S.loonklaar[m]||(M(S,m).bedragen||[]).some(function(b){return b.mc==='121'}))&&team(S,m).length)erbij('loon','l-'+m,laatste(m),m,'Loonstroken',0)});
+    return l.sort(function(a,b){return a.m!==b.m?(a.m<b.m?1:-1):a.d<b.d?1:a.d>b.d?-1:0});
+  }
+
   // Handelingen. De letter geeft aan wie iets mag: o = ondernemer, c = Zakenklaar-team.
   var D={
     profiel:['oc',function(S,p,e){
@@ -195,10 +245,13 @@ var Z=(function(){
     dagweg:['o',function(S,p){var d=datum(p.datum);moetOpen(S,mnd(d));delete S.dagen[d]}],
     stuk:['oc',function(S,p,e){
       if(S.stukken.some(function(x){return x.id===p.id}))fout('Deze foto is al ontvangen.');
-      var g=p.g||{},m=maand(p.m);if(!open(S,m))m=mnd(e.d.slice(0,10));
-      S.stukken.push({id:sleutel(p.id),soort:een(p.soort,['bon','brief','bewijs']),d:e.d.slice(0,10),m:m,g:{wie:tekst(g.wie,60,true),datum:echt(g.datum)?g.datum:'',totaal:geld(g.totaal),btw:geld(g.btw),fin:/^\d{10}$/.test(g.fin)?g.fin:''}})}],
+      var g=p.g||{},m=maand(p.m),bij='';
+      if(p.soort==='bewijs'&&p.bij){bij=sleutel(p.bij);if(['111','121','131'].indexOf(bij)>=0){if(!M(S,m).bedragen)fout('Over deze maand is geen aangifte gedaan.')}else m=mnd(zoek(S.taken,bij).d)} // hoort bij een betaling
+      else if(p.soort==='oud'){if(m<'2000-01'||m>mnd(e.d))fout('Dit jaar klopt niet.')} // papieren van vóór Zakenklaar
+      else if(!open(S,m))m=mnd(e.d.slice(0,10));
+      S.stukken.push({id:sleutel(p.id),soort:een(p.soort,['bon','brief','bewijs','oud']),d:e.d.slice(0,10),m:m,bij:bij,g:{wie:tekst(g.wie,60,true),datum:echt(g.datum)?g.datum:'',totaal:geld(g.totaal),btw:geld(g.btw),fin:/^\d{10}$/.test(g.fin)?g.fin:''}})}],
     gelezen:['o',function(S,p){var x=zoek(S.stukken,p.id),g=p.g||{};if(x.af)return;x.g={wie:tekst(g.wie,60,true),datum:echt(g.datum)?g.datum:'',totaal:geld(g.totaal),btw:geld(g.btw),fin:/^\d{10}$/.test(g.fin)?g.fin:''};if(x.g.datum&&open(S,mnd(x.g.datum)))x.m=mnd(x.g.datum)}],
-    stukweg:['o',function(S,p){var x=zoek(S.stukken,p.id);if(x.af||!open(S,x.m))fout('Deze foto is al verwerkt.');S.stukken=S.stukken.filter(function(y){return y!==x})}],
+    stukweg:['o',function(S,p,e){var x=zoek(S.stukken,p.id);if(!magweg(S,x,e.d.slice(0,10)))fout('Deze foto is al verwerkt.');S.stukken=S.stukken.filter(function(y){return y!==x})}],
     boek:['c',function(S,p,e){
       var x=p.stuk?zoek(S.stukken,p.stuk):null,d=datum(p.datum),m=mnd(d),laat=false;if(x&&x.af)fout('Deze bon is al verwerkt.');
       if(['akkoord','indienen','klaar'].indexOf(M(S,m).fase)>=0){laat=true;m=x&&['open','controle'].indexOf(M(S,x.m).fase)>=0?x.m:mnd(e.d.slice(0,10))}
@@ -227,6 +280,7 @@ var Z=(function(){
     tochwij:['o',function(S,p){var x=MM(S,p.m);if(x.fase!=='indienen'||!x.zelf)fout('Dit kan nu niet.');if(Object.keys(x.deel).length)fout('U hebt al een deel ingediend. Stel ons een vraag, dan helpen wij u.');x.zelf=false;S.zelf=false}],
     indienkeus:['o',function(S,p){S.zelf=!!p.zelf}],
     betaald:['o',function(S,p,e){var x=MM(S,p.m);if(x.fase!=='klaar'&&!(x.zelf&&x.deel&&x.deel[deelvan(p.mc)]))fout('De aangifte is nog niet ingediend.');x.betaald[een(p.mc,['111','121','131'])]=e.d.slice(0,10)}],
+    bank:['o',function(S,p){S.bank=een(p.bank,Object.keys(BANK).concat('kas'))}],
     vraag:['o',function(S,p,e){S.vragen.push({id:e.id,t:tekst(p.t,500),d:e.d.slice(0,10),bel:tekst(p.bel,30,true),betaald:gratis(S,e.d.slice(0,10))<1})}],
     antw:['c',function(S,p){zoek(S.vragen,p.id).a=tekst(p.a,2000)}],
     brief:['c',function(S,p){var x=zoek(S.stukken,p.id);x.af=true;x.wat=tekst(p.wat,600);x.uiterlijk=p.uiterlijk?datum(p.uiterlijk):''}],
@@ -244,10 +298,19 @@ var Z=(function(){
     actie:['c',function(S,p){S.abo.actie=Object.assign(actieInvoer(p),{van:maand(p.van)})}],
     actieweg:['c',function(S){S.abo.actie=null}],
     doorgaan:['oc',function(S,p,e){
-      var a=S.abo,d=e.d.slice(0,10),per=een(p.per,['maand','jaar']),m=mnd(a.tot&&a.tot>=d&&!a.ja?plusD(a.tot,1):d);
+      var a=S.abo,d=e.d.slice(0,10),per=een(p.per,['maand','jaar']);
+      if(a.stop){if(!gestopt(S,d))fout('U bent aan het stoppen. Kies bij Instellingen eerst: Ik blijf toch.');a.stop=null;a.per='maand';a.van=''}
+      var m=mnd(a.tot&&a.tot>=d&&!a.ja?plusD(a.tot,1):d);
       // Wie per jaar betaalt, kan wisselen in de maand waarin een nieuw jaar begint
       if(a.per==='jaar'&&a.van&&!wissel(S,d)){var eind=a.van;while(eind<=mnd(d))eind=plusM(eind,12);fout(per==='jaar'?'U betaalt al per jaar.':'U betaalt per jaar. In '+eind.slice(5)+'-'+eind.slice(0,4)+' kunt u wisselen.')}
       a.ja=true;a.per=per;a.van=m;a.k=per==='jaar'?Math.min(geld(p.k),100):0}],
+    // b is de prijs van het archief voor het eerste jaar; de server vult die zelf in
+    stoppen:['o',function(S,p,e){var a=S.abo,d=e.d.slice(0,10);if(a.stop)fout('U bent al gestopt.');if(!a.ja)fout('U betaalt nog niets. U hoeft niets op te zeggen.');
+      a.stop=Object.assign(stopt(S,d),{d:d,arch:!!p.arch,b:geld(p.b||0),eind:''});a.stop.av=a.stop.van}],
+    blijven:['o',function(S,p,e){if(!S.abo.stop)fout('U bent niet gestopt.');if(gestopt(S,e.d.slice(0,10)))fout('U bent al gestopt. Kies hoe u opnieuw wilt beginnen.');S.abo.stop=null}],
+    archiefaan:['o',function(S,p,e){var s=S.abo.stop,m=mnd(e.d);if(!s)fout('Uw archief is al open.');if(s.arch&&(!s.eind||m<=s.eind)){s.eind='';return}s.arch=true;s.eind='';s.b=geld(p.b||0);s.av=m>s.van?m:s.van}],
+    // Het archief blijft open tot het betaalde jaar voorbij is
+    archiefuit:['o',function(S,p,e){var s=S.abo.stop,m=mnd(e.d);if(!s||!s.arch||s.eind)fout('Uw archief is al opgezegd.');if(m<s.av){s.arch=false;return}var x=plusM(s.av,12);while(x<=m)x=plusM(x,12);s.eind=plusM(x,-1)}],
     pakket:['o',function(S,p){var l=OUD[een(p.pak,Object.keys(OUD))];Object.keys(S.mod).forEach(function(k){S.mod[k]=l.indexOf(k)>=0})}],
     modules:['o',function(S,p){Object.keys(S.mod).forEach(function(k){S.mod[k]=!!p[k]})}]
   };
@@ -255,7 +318,7 @@ var Z=(function(){
   var node=typeof module!=='undefined',LR=(node?require('./loonregels.js'):window.LoonRegels)(H),ZR=(node?require('./zaakregels.js'):window.ZaakRegels)(H);
   var DR=(node?require('./dagregels.js'):window.DagRegels)(Object.assign(H,{ZR:ZR,M:M,open:open,posten:posten,jaar:jaar,gemist:gemist,slot:slot,boekingen:boekingen,team:team,lonen:lonen,wacht:wacht,teDoen:teDoen,GRENS:GRENS}));
   function toepas(S,e){var h=Object.prototype.hasOwnProperty.call(D,e.t)&&D[e.t];if(!h)fout('Onbekende handeling.');if(h[0].indexOf(e.r)<0)fout('Dit mag u niet doen.');
-    if(e.r==='o'&&slot(S,e.d.slice(0,10))&&['doorgaan','modules','vraag','akkoord','fout','ingediend','tochwij','indienkeus','betaald','taakbetaald'].indexOf(e.t)<0)fout('Uw gratis proeftijd is voorbij. Kies eerst bij Instellingen hoe u verder wilt.');
+    if(e.r==='o'&&slot(S,e.d.slice(0,10))&&['doorgaan','modules','vraag','akkoord','fout','ingediend','tochwij','indienkeus','betaald','taakbetaald','bank','blijven','archiefaan','archiefuit'].indexOf(e.t)<0&&!(e.t==='stuk'&&e.p&&e.p.soort==='bewijs'))fout(gestopt(S,e.d.slice(0,10))?'U bent gestopt met Zakenklaar. U kunt niets meer invullen. Kies bij Instellingen: Opnieuw beginnen.':'Uw gratis proeftijd is voorbij. Kies eerst bij Instellingen hoe u verder wilt.');
     var K=JSON.parse(JSON.stringify(S));h[1](K,e.p||{},e);return K}
 
   // Snelle opbouw uit al goedgekeurde gebeurtenissen
@@ -275,6 +338,6 @@ var Z=(function(){
     });
     if(r.btw>=r.totaal)r.btw=0;return r;
   }
-  return Object.assign({},LR,ZR,DR,{R:R,delen:delen,deelvan:deelvan,MOD:MOD,TARIEF:TARIEF,tarief:tarief,tariefInvoer:tariefInvoer,actieInvoer:actieInvoer,slot:slot,wissel:wissel,prijs:prijs,vragenrecht:vragenrecht,loondag:loondag,werkdag:werkdag,WERK:WERK,GRENS:GRENS,MINUUR:MINUUR,nieuw:nieuw,toepas:toepas,vouw:vouw,recht:function(t){return D[t]?D[t][0]:''},M:M,boekingen:boekingen,btw:btw,lonen:lonen,loonvan:loonvan,team:team,posten:posten,omzet:omzet,jaar:jaar,gemist:gemist,vreemd:vreemd,wacht:wacht,vragen:vragen,nog:nog,twijfels:twijfels,gratis:gratis,termijnen:termijnen,boete:boete,kenmerk:kenmerk,pot:pot,koers:koers,leesbon:leesbon,metBtw:metBtw,metLoon:metLoon,mnd:mnd,plusM:plusM,plusD:plusD,laatste:laatste,open:open,echt:echt});
+  return Object.assign({},LR,ZR,DR,{BANK:BANK,ONTVANGER:ONTVANGER,magweg:magweg,tebetalen:tebetalen,archief:archief,R:R,delen:delen,deelvan:deelvan,MOD:MOD,TARIEF:TARIEF,tarief:tarief,tariefInvoer:tariefInvoer,actieInvoer:actieInvoer,slot:slot,gestopt:gestopt,stopt:stopt,archiefopen:archiefopen,archiefprijs:archiefprijs,wissel:wissel,prijs:prijs,vragenrecht:vragenrecht,loondag:loondag,werkdag:werkdag,WERK:WERK,GRENS:GRENS,MINUUR:MINUUR,nieuw:nieuw,toepas:toepas,vouw:vouw,recht:function(t){return D[t]?D[t][0]:''},M:M,boekingen:boekingen,spec:spec,gewijzigd:gewijzigd,last:last,kostenvan:kostenvan,teamtaken:teamtaken,btw:btw,lonen:lonen,loonvan:loonvan,team:team,posten:posten,omzet:omzet,jaar:jaar,gemist:gemist,vreemd:vreemd,wacht:wacht,vragen:vragen,nog:nog,twijfels:twijfels,gratis:gratis,termijnen:termijnen,boete:boete,kenmerk:kenmerk,pot:pot,koers:koers,leesbon:leesbon,metBtw:metBtw,metLoon:metLoon,mnd:mnd,plusM:plusM,plusD:plusD,laatste:laatste,open:open,echt:echt});
 })();
 if(typeof module!=='undefined')module.exports=Z;
