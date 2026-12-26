@@ -141,7 +141,7 @@ V.cijfers=function(){
 };
 V.login=function(){var n=A.nieuw;return '<h1>'+(n?'Kies uw wachtwoord':'Inloggen')+'</h1>'+(n?'<p>Gebruik de code die u van ons kreeg.</p>':'')+'<form data-f="'+(n?'nieuw':'login')+'" class="vorm">'+veld('E-mailadres','email',{t:'email',max:120,x:' autocomplete="username"'})+veld('Wachtwoord','wachtwoord',{t:'password',max:200,u:n?'Minstens 12 tekens. Een korte zin werkt goed.':'',x:n?' minlength="12" autocomplete="new-password"':' autocomplete="current-password"'})+(n?'':'<div id="totp" hidden>'+veld('Code uit uw codeapp','totp',{leeg:1,max:7,x:' inputmode="numeric" autocomplete="one-time-code"'})+'</div>')+(n?veld('Code','code',{max:60})+'<label class="vink"><input type="checkbox" name="ok" required> Ik ga akkoord met de <a href="../privacy.html" target="_blank">privacyverklaring</a></label>':'')+'<button class="btn gr">'+(n?'Bewaar':'Inloggen')+'</button></form><p>'+knop(n?'Terug naar inloggen':'Ik heb een code gekregen','data-do="wissel"','link')+'</p>'+(n?'':'<p class="zacht">Wachtwoord vergeten? Vraag ons om een herstelcode.</p>')+'<p><a href="?voorbeeld">Bekijk eerst het voorbeeld</a></p>'};
 
-var ICOON={huis:'M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10',kassa:'M4 20h16v-6H4zM6 14l1-6h10l1 6M9 8V4h6v4M9 17h6',bon:'M6 3v18l2-1.5L10 21l2-1.5L14 21l2-1.5L18 21V3zM9 8h6M9 12h6',factuur:'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',mensen:'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 010 6.3M18 14.6c2.200.8 3.500 2.700 3.500 5.400',maand:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M9 15l2 2 4-4',btw:'M6 18L18 6M8 9.500a2 2 0 100-4 2 2 0 000 4zM16 18.500a2 2 0 100-4 2 2 0 000 4z',loon:'M3 7h18v11H3zM12 15a2.500 2.500 0 100-5 2.500 2.500 0 000 5zM6 10v5M18 10v5',ib:'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6',rapport:'M5 4h14v16H5zM8 9h8M8 13h8M8 17h4',hulp:'M12 21a9 9 0 100-18 9 9 0 000 18zM9.500 9.500a2.500 2.500 0 114 2c-.9.700-1.500 1.200-1.500 2.300M12 17v.1',instel:'M4 7h9M17 7h3M4 17h3M11 17h9M15 9.500a2.500 2.500 0 100-5 2.500 2.500 0 000 5zM9 19.500a2.500 2.500 0 100-5 2.500 2.500 0 000 5z',menu:'M4 7h16M4 12h16M4 17h16',plus:'M12 5v14M5 12h14',pijl:'M9 5l7 7-7 7',weg:'M6 6l12 12M18 6L6 18',foto:'M4 8h4l1.500-2.500h5L16 8h4v11H4zM12 16.500a3.200 3.200 0 100-6.400 3.200 3.200 0 000 6.400z',goed:'M5 12.500l4.500 4.500L19 7.500',let:'M12 4l9 16H3zM12 10v4M12 17v.1'};
+var ICOON={goed:'M4 12.5l5 5L20 6.5',huis:'M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10',kassa:'M4 20h16v-6H4zM6 14l1-6h10l1 6M9 8V4h6v4M9 17h6',bon:'M6 3v18l2-1.5L10 21l2-1.5L14 21l2-1.5L18 21V3zM9 8h6M9 12h6',factuur:'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',mensen:'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 010 6.3M18 14.6c2.200.8 3.500 2.700 3.500 5.400',maand:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M9 15l2 2 4-4',btw:'M6 18L18 6M8 9.500a2 2 0 100-4 2 2 0 000 4zM16 18.500a2 2 0 100-4 2 2 0 000 4z',loon:'M3 7h18v11H3zM12 15a2.500 2.500 0 100-5 2.500 2.500 0 000 5zM6 10v5M18 10v5',ib:'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6',rapport:'M5 4h14v16H5zM8 9h8M8 13h8M8 17h4',hulp:'M12 21a9 9 0 100-18 9 9 0 000 18zM9.500 9.500a2.500 2.500 0 114 2c-.9.700-1.500 1.200-1.500 2.300M12 17v.1',instel:'M4 7h9M17 7h3M4 17h3M11 17h9M15 9.500a2.500 2.500 0 100-5 2.500 2.500 0 000 5zM9 19.500a2.500 2.500 0 100-5 2.500 2.500 0 000 5z',menu:'M4 7h16M4 12h16M4 17h16',plus:'M12 5v14M5 12h14',pijl:'M9 5l7 7-7 7',weg:'M6 6l12 12M18 6L6 18',foto:'M4 8h4l1.500-2.500h5L16 8h4v11H4zM12 16.500a3.200 3.200 0 100-6.400 3.200 3.200 0 000 6.400z',goed:'M5 12.500l4.500 4.500L19 7.500',let:'M12 4l9 16H3zM12 10v4M12 17v.1'};
 function ic(n){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICOON[n]+'"/></svg>'}
 // Het menu: [scherm, naam, icoon, korte uitleg]
 var MENU=[['',[['dag','Vandaag','huis','Wat u nu moet doen']]],
@@ -205,6 +205,7 @@ window.ZK={ga:ga,staat:function(){return S},A:A,vzls:vzls,doe:doe,teken:teken};
 (window.SCHERMEN||[]).forEach(function(f){f({V:V,F:F,K:K,I:I,NA:NA,A:A,S:function(){return S},$:$,esc:esc,srd:srd,cent:cent,dt:dt,mn:mn,groot:groot,vol:vol,meld:meld,knop:knop,veld:veld,kies:kies,keus:keus,als:als,stappen:stappen,sync:function(){return Sync},foto:foto,album:album,beeld:beeld,strip:strip,doe:doe,nu:nu,ga:ga,teken:teken,bewaar:bewaar,T:T,deal:deal,cel:cel,actief:actief,ic:ic,tabs:tabs,maandkies:maandkies,leegte:leegte,dicht:dicht,MODT:MODT,taken:taken,grens:grens,dagform:dagform,eigenvelden:eigenvelden,losseApp:losseApp,vzls:vzls,RUB:RUB,nid:nid,DO:DO})});
 document.addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b||b.type==='submit'&&b.form)return;var d=b.dataset;
+  if('sluit' in d){$('#ontvangst').close();if(!d.ga)return}
   if(d.a){if(K[d.a](d.v,b)!==false)teken(b.classList.contains('blijf')?false:true);return}
   if('rol' in d){A.rol=d.rol;ga(d.rol==='o'?'dag':'werk')}
   else if('ga' in d)ga(d.ga);
@@ -262,13 +263,27 @@ document.addEventListener('input',function(e){
   if(e.target.id==='zoek')$('#treffers').innerHTML=hulplijst(e.target.value.trim());
   if(e.target.name==='m'&&$('#boete')){var l=Array.from(document.querySelectorAll('[name=m]:checked')),t=l.reduce(function(s,x){return s+Z.boete(x.value,0,nu()).aangifte},0);$('#boete').innerHTML=l.length?'<p class="waarsch">Mogelijke boete voor late BTW-aangifte: <b>'+srd(t)+'</b>. Daar kan een boete voor late betaling bij komen. U kunt binnen 60 dagen bezwaar maken.</p>':''}
 });
+// Bevestiging na een foto. Blijft staan tot de ondernemer hem sluit, want na de camera mist u een korte melding snel.
+function ontvangst(h){var d=$('#ontvangst');d.querySelector('div').innerHTML=h;if(!d.open)d.showModal()}
+function bevestig(soort,ids,mis,uitleg){
+  var n=ids.length,w={bon:['bon','bonnen'],brief:['brief','brieven']}[soort]||['foto','foto\'s'],dicht=function(t,x){return knop(t,'data-sluit '+(x||''),x?'wit gr':'gr')};
+  var fout=mis?'<p class="waarsch">'+(uitleg?esc(uitleg):(mis===1?(n?'1 foto is':'De foto is'):mis+' foto\'s zijn')+' niet bewaard. Maak de foto opnieuw, of kies een andere.')+'</p>':'';
+  if(!n)return ontvangst('<h2>Dat lukte niet</h2>'+fout+'<p class="knoppen">'+(uitleg?'':foto('Probeer opnieuw',soort,'gr'))+dicht('Sluiten',uitleg?'':' ')+'</p>');
+  ontvangst('<p class="gelukt">'+ic('goed')+'</p><h2>'+(n===1?'Uw '+w[0]+' is bewaard':n+' '+w[1]+' zijn bewaard')+'</h2><p class="mini">'+ids.slice(0,4).map(function(id){return '<img src="'+A.urls[id]+'" alt="Uw foto">'}).join('')+'</p>'+
+    '<p>'+(soort==='bon'?'Wij verwerken '+(n===1?'hem':'ze')+' voor u.':soort==='brief'?'Wij lezen '+(n===1?'hem':'ze')+' en laten u weten wat u moet doen.':'Wij kijken ernaar.')+' U hoeft nu niets te doen.</p>'+
+    (A.echt?navigator.onLine?'':'<p class="waarsch">U hebt nu geen internet. Wij versturen de foto vanzelf als u weer internet hebt.</p>':'<p class="zacht klein">Dit is het voorbeeld. De foto blijft op uw toestel en wordt niet verstuurd.</p>')+fout+
+    '<p class="knoppen">'+dicht('Klaar')+foto(soort==='bon'?'Nog een bon':'Nog een foto',soort,'wit gr')+'</p>'+(A.scherm==='kosten'&&(A.tab||'bonnen')==='bonnen'?'':'<p>'+knop('Bekijk uw foto\'s','data-sluit data-ga="kosten"','link')+'</p>'));
+}
 document.addEventListener('change',function(e){
   if(e.target.form&&e.target.closest('#main'))toon(e.target.form);
   if(e.target.dataset.i){I[e.target.dataset.i](e.target);return}
   if(e.target.id==='cm'){A.cm=e.target.value;teken();return}
   if(!('foto' in e.target.dataset))return;
-  var l=Array.from(e.target.files),soort=e.target.dataset.foto,goed=0,mis=0,m=actief();e.target.value='';if(!l.length)return;if(!Z.open(S,m))m=Z.mnd(nu());
-  l.reduce(function(p,b){return p.then(function(){return Opslag.klein(b)}).then(function(x){var id=nid();return Opslag.foto(id,x).then(function(){if(!doe('stuk',{id:id,soort:soort,m:m}))throw 0;goed++;if(soort==='bon')Lezer.lees(id,x)})}).catch(function(){mis++})},Promise.resolve()).then(function(){teken();meld(mis?(mis===1?'1 foto':mis+' foto\'s')+' kon niet worden gelezen. Probeer het opnieuw.':goed===1?'Bewaard. U hoeft verder niets te doen.':goed+' foto\'s bewaard.')});
+  var l=Array.from(e.target.files),soort=e.target.dataset.foto,ids=[],mis=0,uitleg='',m=actief();e.target.value='';if(!l.length)return;if(!Z.open(S,m))m=Z.mnd(nu());
+  ontvangst('<p class="reuze">Even wachten</p><p>Wij bewaren uw '+(l.length>1?'foto\'s':'foto')+'.</p>');
+  l.reduce(function(p,b){return p.then(function(){return Opslag.klein(b)}).then(function(x){var id=nid();return Opslag.foto(id,x).then(function(){
+    if(!doe('stuk',{id:id,soort:soort,m:m})){uitleg=$('#melding').textContent;$('#melding').className='';Opslag.wegFoto(id);throw 0}
+    A.urls[id]=URL.createObjectURL(x);ids.push(id);if(soort==='bon')Lezer.lees(id,x)})}).catch(function(){mis++})},Promise.resolve()).then(function(){teken();bevestig(soort,ids,mis,uitleg)});
 });
 // Leest bonnen op het toestel zelf. De foto gaat hiervoor niet naar een ander bedrijf.
 var Lezer=(function(){

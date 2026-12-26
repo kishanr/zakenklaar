@@ -53,10 +53,11 @@
   }
 
   V.dag=function(){
-    var S=q.S(),d=nu(),l=Z.vandaag(S,d),x=S.dagen[d],toon=l.slice(0,3),rest=l.length-toon.length,wijzig=x&&A.sub==='dag';
+    var S=q.S(),d=nu(),l=Z.vandaag(S,d),x=S.dagen[d],toon=l.slice(0,3),rest=l.length-toon.length,wijzig=x&&A.sub==='dag',w=Z.wacht(S).length;
     return '<h1>'+(l.length?'Dit moet u vandaag doen':'U bent klaar voor vandaag')+'</h1><p class="datum">'+groot(dt(d,{weekday:'long',day:'numeric',month:'long'}))+'</p>'+licht(S)+'<div class="kolom"><div>'+
       (l.length?'<ol class="taken">'+toon.map(function(t,i){return '<li>'+taak(S,t,!i)+'</li>'}).join('')+'</ol>'+(rest?'<p class="zacht">Daarna nog '+rest+(rest===1?' ding.':' dingen.')+' Die ziet u vanzelf.</p>':''):'<section class="vak klaar">'+ic('maand')+'<div><h2>Er is niets meer te doen</h2><p>Tot morgen.</p></div></section>')+
       (wijzig?q.dagform(d,'Hoeveel hebt u vandaag verkocht?'):x?'<p>'+(x.dicht?'Vandaag gesloten.':'Vandaag verkocht: <b>'+srd(x.met+x.zonder)+'</b>'+(x.usd?' en US$ '+x.usd:'')+(x.eur?' en € '+x.eur:'')+'.')+' '+knop('Wijzig','data-sub="dag"','link')+'</p>':'')+
+      (w?'<p>'+(w===1?'1 bon is':w+' bonnen zijn')+' bewaard. Wij verwerken '+(w===1?'hem':'ze')+'. '+knop('Bekijk','data-ga="kosten"','link')+'</p>':'')+
       '<section class="snel"><h2>Iets anders doen</h2><div class="knoppen">'+q.foto(ic('foto')+'Foto van een bon','bon','wit')+knop(ic('factuur')+'Factuur maken','data-ga="facturen/nieuw"','wit')+'</div></section></div>'+vanu(S)+'</div>'+
       (q.losseApp()?'':'<div class="stil"><b>Zet Zakenklaar op uw telefoon.</b> '+(A.prompt?'<button class="link" data-do="installeer">Installeer de app</button>':'iPhone: tik op Deel en kies Zet op beginscherm. Android: open het menu en kies App installeren.')+'</div>');
   };

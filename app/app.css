@@ -123,3 +123,8 @@ main{padding:1.25rem 1rem 7rem}h1{font-size:1.5rem;margin-bottom:1rem}h2{font-si
 .klaar{display:flex;gap:1rem;align-items:center}.klaar h2,.klaar p{margin:0}.klaar .ic{width:2.25rem;height:2.25rem;color:var(--goed)}
 .vanu .reuze{margin-bottom:.25rem}.deel{display:flex;height:.875rem;border-radius:5px;overflow:hidden;gap:2px;margin:0 0 .5rem}.deel i{min-width:2px}.vanu em{display:inline-block;width:.75rem;height:.75rem;border-radius:3px;margin-right:.5rem}.g-uit{background:#858da8}.g-bel{background:#e08a00}.g-ik{background:#1f8a4c}
 @media(max-width:640px){.taken>li{padding:1.125rem 1rem}.taken>li:before{left:1rem;top:1rem}.taken>li>h2:first-child,.taken>li>form>h2:first-child{padding-left:2.375rem;min-height:1.75rem}.taken .knoppen .btn{width:100%}}
+
+/* Bevestiging na een foto */
+#ontvangst{border:0;border-radius:var(--r);padding:1.75rem 1.5rem;width:min(26rem,calc(100vw - 2rem));max-height:calc(100dvh - 2rem);overflow:auto;text-align:center;color:var(--ink);background:#fff}#ontvangst::backdrop{background:rgba(20,24,45,.6)}
+#ontvangst h2{margin:0 0 .75rem;font-size:1.5rem}#ontvangst p{margin:0 0 .875rem;max-width:none}#ontvangst .knoppen{flex-direction:column;align-items:stretch;margin:1.25rem 0 .75rem}#ontvangst .knoppen .btn{width:100%;justify-content:center;text-align:center}#ontvangst p:last-child{margin-bottom:0}
+.gelukt .ic{width:3.5rem;height:3.5rem;padding:.75rem;border-radius:50%;background:var(--goed);color:#fff;stroke-width:3}.mini{display:flex;justify-content:center;gap:.5rem}.mini img{width:5rem;height:6.5rem;object-fit:cover;border-radius:var(--rk);border:1px solid var(--line)}
